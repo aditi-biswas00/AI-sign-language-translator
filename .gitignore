@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv
+pip-log.txt
+pip-delete-this-directory.txt
+.pytest_cache/
+.coverage
+*.egg-info/
+dist/
+build/
+
+# VS Code
+.vscode/
+*.code-workspace
+
+# IDE
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Large files
+*.pth
+*.pt
+*.h5
+*.pkl
+*.pickle
+
+# Data
+sign_videos/ASL/alphabet/
+sign_videos/ASL/numbers/
+sign_videos/ISL/alphabet/
+sign_videos/ISL/numbers/
+ml/dataset/
+
+# Logs
+*.log

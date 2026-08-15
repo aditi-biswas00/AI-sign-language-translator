@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SignAI | Translator</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- MediaPipe -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"
+        crossorigin="anonymous"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js"
+        crossorigin="anonymous"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"
+        crossorigin="anonymous"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"
+        crossorigin="anonymous"></script>
+</head>
+
+<body>
+
+    <!-- ================= NAVBAR ================= -->
+
+    <header class="navbar">
+
+        <div class="logo">
+            <div class="logo-icon">🖐</div>
+
+            <div>
+                <span class="logo-main">Sign</span>
+                <span class="logo-ai">AI</span>
+
+                <small>Sign Language Intelligence</small>
+            </div>
+        </div>
+
+        <nav class="nav-links">
+
+            <a href="index.html">Home</a>
+
+            <a href="translator.html" class="active">
+                Translator
+            </a>
+
+            <a href="learning.html">
+                Learn
+            </a>
+
+            <a href="practice.html">
+                Practice
+            </a>
+
+            <a href="#">
+                AI Teacher
+            </a>
+
+            <a href="#">
+                About
+            </a>
+
+        </nav>
+
+        <div class="nav-actions">
+
+            <button class="language-btn" id="languageSelector">
+                🇮🇳 ISL <span>⌄</span>
+            </button>
+
+            <button class="login-btn">
+                Login
+            </button>
+
+        </div>
+
+    </header>
+
+
+    <!-- ================= TRANSLATOR ================= -->
+
+    <main class="translator-page">
+
+        <div class="translator-heading">
+
+            <span class="section-tag">
+                REAL-TIME AI TRANSLATOR
+            </span>
+
+            <h1>
+                Sign Language
+                <span>Translator</span>
+            </h1>
+
+            <p>
+                Show your hand gesture to the camera and let our
+                AI recognize the sign in real time.
+            </p>
+
+        </div>
+
+
+        <!-- ================= CONTROL BAR ================= -->
+
+        <div class="translator-controls">
+
+            <div class="control-group">
+
+                <label>Sign Language</label>
+
+                <select id="signLanguage">
+
+                    <option value="ISL">
+                        🇮🇳 Indian Sign Language (ISL)
+                    </option>
+
+                    <option value="ASL">
+                        🇺🇸 American Sign Language (ASL)
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <div class="control-group">
+
+                <label>Translation Mode</label>
+
+                <select id="translationMode">
+
+                    <option value="sign-text">
+                        🖐️ Sign → Text
+                    </option>
+
+                    <option value="sign-voice">
+                        🔊 Sign → Voice
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <button class="camera-start-btn" id="startCameraBtn">
+
+                <span>📷</span>
+
+                Start Camera
+
+            </button>
+
+        </div>
+
+
+        <!-- ================= CAMERA AREA ================= -->
+
+        <section class="translator-workspace">
+
+
+            <!-- CAMERA -->
+
+            <div class="camera-panel">
+
+                <div class="panel-header">
+
+                    <div>
+
+                        <span class="live-dot"></span>
+
+                        <strong>
+                            CAMERA
+                        </strong>
+
+                    </div>
+
+                    <span id="cameraStatus">
+                        Camera Off
+                    </span>
+
+                </div>
+
+
+                <div class="camera-container">
+
+                    <!-- Actual video -->
+
+                    <video
+                        id="inputVideo"
+                        class="input-video"
+                        autoplay
+                        playsinline
+                        muted>
+                    </video>
+
+
+                    <!-- Blue hand overlay -->
+
+                    <canvas
+                        id="outputCanvas"
+                        class="output-canvas">
+                    </canvas>
+
+
+                    <!-- Camera placeholder -->
+
+                    <div
+                        id="cameraPlaceholder"
+                        class="camera-placeholder">
+
+                        <div class="placeholder-icon">
+                            📷
+                        </div>
+
+                        <h3>
+                            Camera is ready
+                        </h3>
+
+                        <p>
+                            Click "Start Camera" to begin
+                            hand detection.
+                        </p>
+
+                    </div>
+
+
+                    <!-- Detection badge -->
+
+                    <div
+                        id="detectionBadge"
+                        class="detection-badge hidden">
+
+                        <span></span>
+
+                        Hand Detected
+
+                    </div>
+
+                </div>
+
+
+                <!-- CAMERA FOOTER -->
+
+                <div class="camera-footer">
+
+                    <div class="camera-info">
+
+                        <span>
+                            ●
+                        </span>
+
+                        Hand-only detection
+
+                    </div>
+
+                    <div id="handCount">
+                        Hands: 0
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- ================= RESULT ================= -->
+
+            <div class="result-panel">
+
+                <div class="panel-header">
+
+                    <div>
+
+                        <span class="result-icon">
+                            ✨
+                        </span>
+
+                        <strong>
+                            AI RESULT
+                        </strong>
+
+                    </div>
+
+                    <span class="ai-status">
+                        AI Ready
+                    </span>
+
+                </div>
+
+
+                <!-- Prediction -->
+
+                <div class="prediction-area">
+
+                    <span class="prediction-label">
+                        DETECTED SIGN
+                    </span>
+
+                    <div
+                        id="prediction"
+                        class="prediction">
+
+                        —
+
+                    </div>
+
+                    <p id="predictionHint">
+
+                        Show a sign to the camera
+
+                    </p>
+
+                </div>
+
+
+                <!-- Confidence -->
+
+                <div class="confidence-section">
+
+                    <div class="confidence-header">
+
+                        <span>
+                            Confidence
+                        </span>
+
+                        <strong id="confidenceValue">
+                            0%
+                        </strong>
+
+                    </div>
+
+                    <div class="confidence-bar">
+
+                        <div
+                            id="confidenceProgress"
+                            class="confidence-progress">
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Translation -->
+
+                <div class="translation-result">
+
+                    <span>
+                        TEXT OUTPUT
+                    </span>
+
+                    <div
+                        id="textOutput"
+                        class="text-output">
+
+                        Your translated text
+                        will appear here.
+
+                    </div>
+
+                </div>
+
+
+                <!-- Voice -->
+
+                <button
+                    id="speakBtn"
+                    class="speak-btn">
+
+                    🔊
+                    Speak Result
+
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= QUICK MODES ================= -->
+
+        <section class="quick-modes">
+
+            <div class="quick-heading">
+
+                <span class="section-tag">
+                    OTHER OPTIONS
+                </span>
+
+                <h2>
+                    Choose How You Want
+                    <span>To Communicate</span>
+                </h2>
+
+            </div>
+
+
+            <div class="quick-grid">
+
+
+                <a
+                    href="translator.html"
+                    class="quick-card active">
+
+                    <div class="quick-icon">
+                        🖐️
+                    </div>
+
+                    <div>
+
+                        <h3>
+                            Sign → Text
+                        </h3>
+
+                        <p>
+                            Convert hand gestures
+                            into text.
+                        </p>
+
+                    </div>
+
+                    <span>
+                        →
+                    </span>
+
+                </a>
+
+
+                <div
+                    class="quick-card"
+                    id="voiceModeCard">
+
+                    <div class="quick-icon purple-icon">
+                        🔊
+                    </div>
+
+                    <div>
+
+                        <h3>
+                            Sign → Voice
+                        </h3>
+
+                        <p>
+                            Speak recognized signs
+                            automatically.
+                        </p>
+
+                    </div>
+
+                    <span>
+                        →
+                    </span>
+
+                </div>
+
+
+                <div
+                    class="quick-card"
+                    id="textSignCard">
+
+                    <div class="quick-icon cyan-icon">
+                        ✍️
+                    </div>
+
+                    <div>
+
+                        <h3>
+                            Text → Sign
+                        </h3>
+
+                        <p>
+                            Convert text into
+                            sign language.
+                        </p>
+
+                    </div>
+
+                    <span>
+                        →
+                    </span>
+
+                </div>
+
+
+                <a
+                    href="learning.html"
+                    class="quick-card">
+
+                    <div class="quick-icon green-icon">
+                        📚
+                    </div>
+
+                    <div>
+
+                        <h3>
+                            Learn Signs
+                        </h3>
+
+                        <p>
+                            Practice signs with
+                            AI feedback.
+                        </p>
+
+                    </div>
+
+                    <span>
+                        →
+                    </span>
+
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- ================= FOOTER ================= -->
+
+    <footer>
+
+        <div class="footer-logo">
+            🖐️ <strong>SignAI</strong>
+        </div>
+
+        <p>
+            AI-powered Sign Language Translator & Learning Platform
+        </p>
+
+        <span>
+            © 2026 SignAI. Built with AI, ML & Computer Vision.
+        </span>
+
+    </footer>
+
+
+    <script src="js/camera.js"></script>
+    <script src="js/translator.js"></script>
+    <script src="js/voice.js"></script>
+
+</body>
+</html>

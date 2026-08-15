@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>SignAI | AI Teacher</title>
+
+    <link
+        rel="stylesheet"
+        href="css/style.css"
+    >
+
+</head>
+
+
+<body>
+
+    <!-- ================= NAVBAR ================= -->
+
+    <header class="navbar">
+
+        <div class="logo">
+
+            <div class="logo-icon">
+                🖐
+            </div>
+
+            <div>
+
+                <div>
+                    <span class="logo-main">
+                        Sign
+                    </span>
+
+                    <span class="logo-ai">
+                        AI
+                    </span>
+                </div>
+
+                <small>
+                    Sign Language Intelligence
+                </small>
+
+            </div>
+
+        </div>
+
+
+        <nav class="nav-links">
+
+            <a href="index.html">
+                Home
+            </a>
+
+            <a href="translator.html">
+                Translator
+            </a>
+
+            <a href="learning.html">
+                Learning
+            </a>
+
+            <a href="practice.html">
+                Practice
+            </a>
+
+            <a
+                href="ai-teacher.html"
+                class="active"
+            >
+                AI Teacher
+            </a>
+
+            <a href="#">
+                About
+            </a>
+
+        </nav>
+
+
+        <div class="nav-actions">
+
+            <button class="language-btn">
+                IN ISL ▾
+            </button>
+
+            <button class="login-btn">
+                Login
+            </button>
+
+        </div>
+
+    </header>
+
+
+    <!-- ================= AI TEACHER ================= -->
+
+    <main class="ai-teacher-page">
+
+
+        <!-- HERO -->
+
+        <section class="ai-teacher-heading">
+
+            <span class="section-tag">
+                AI-POWERED LEARNING
+            </span>
+
+            <h1>
+                Learn Sign Language
+                <span>with AI</span>
+            </h1>
+
+            <p>
+                Your personal AI teacher for learning,
+                practicing and understanding sign language.
+            </p>
+
+        </section>
+
+
+        <!-- ================= CONTROLS ================= -->
+
+        <section class="teacher-controls">
+
+
+            <div class="teacher-field">
+
+                <label>
+                    SIGN LANGUAGE
+                </label>
+
+                <select id="teacherLanguage">
+
+                    <option value="ISL">
+                        🇮🇳 Indian Sign Language
+                    </option>
+
+                    <option value="ASL">
+                        🇺🇸 American Sign Language
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <div class="teacher-field">
+
+                <label>
+                    LEARNING LEVEL
+                </label>
+
+                <select id="teacherLevel">
+
+                    <option value="beginner">
+                        Beginner
+                    </option>
+
+                    <option value="intermediate">
+                        Intermediate
+                    </option>
+
+                    <option value="advanced">
+                        Advanced
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <div class="teacher-field">
+
+                <label>
+                    TOPIC
+                </label>
+
+                <select id="teacherTopic">
+
+                    <option value="alphabet">
+                        🔤 Alphabet
+                    </option>
+
+                    <option value="numbers">
+                        🔢 Numbers
+                    </option>
+
+                    <option value="words">
+                        👋 Common Words
+                    </option>
+
+                    <option value="sentences">
+                        💬 Sentences
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <button
+                id="startLessonBtn"
+                class="teacher-start-btn"
+            >
+                Start Lesson →
+            </button>
+
+        </section>
+
+
+        <!-- ================= WORKSPACE ================= -->
+
+        <section class="teacher-workspace">
+
+
+            <!-- LESSON CARD -->
+
+            <div class="teacher-card">
+
+                <div class="teacher-card-header">
+
+                    <span>
+                        📚 CURRENT LESSON
+                    </span>
+
+                    <span id="lessonStatus">
+                        Ready
+                    </span>
+
+                </div>
+
+
+                <div class="lesson-content">
+
+                    <span class="lesson-number">
+                        LESSON 01
+                    </span>
+
+                    <h2 id="lessonTitle">
+                        Letter A
+                    </h2>
+
+
+                    <div class="sign-display">
+
+                        <div class="sign-hand">
+                            🖐
+                        </div>
+
+                    </div>
+
+
+                    <h3 id="lessonWord">
+                        A
+                    </h3>
+
+                    <p id="lessonDescription">
+                        Learn the correct hand position
+                        for this sign.
+                    </p>
+
+
+                    <button
+                        id="showDemoBtn"
+                        class="demo-btn"
+                    >
+                        ▶ Watch Sign Demo
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- AI TEACHER CARD -->
+
+            <div class="teacher-card ai-card">
+
+                <div class="teacher-card-header">
+
+                    <span>
+                        🧠 AI TEACHER
+                    </span>
+
+                    <span class="ai-ready">
+                        ● READY
+                    </span>
+
+                </div>
+
+
+                <div class="ai-teacher-content">
+
+                    <div class="teacher-avatar">
+                        🧠
+                    </div>
+
+
+                    <h2>
+                        Hello! I'm your AI Teacher
+                    </h2>
+
+
+                    <p id="teacherMessage">
+
+                        Select a lesson and I'll guide
+                        you step by step.
+
+                    </p>
+
+
+                    <div class="teacher-tips">
+
+                        <div>
+                            ✓ Keep your hand clearly visible
+                        </div>
+
+                        <div>
+                            ✓ Follow the demonstrated gesture
+                        </div>
+
+                        <div>
+                            ✓ Practice slowly and accurately
+                        </div>
+
+                    </div>
+
+
+                    <button
+                        id="askTeacherBtn"
+                        class="ask-teacher-btn"
+                    >
+                        💬 Ask AI Teacher
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= PRACTICE ================= -->
+
+        <section class="teacher-practice-card">
+
+            <div>
+
+                <span class="section-tag">
+                    PRACTICE
+                </span>
+
+                <h2>
+                    Ready to practice?
+                </h2>
+
+                <p>
+                    Use your camera and let AI check
+                    your hand gesture.
+                </p>
+
+            </div>
+
+
+            <a
+                href="practice.html"
+                class="practice-teacher-btn"
+            >
+                Start Camera Practice →
+            </a>
+
+        </section>
+
+
+        <!-- ================= FEATURES ================= -->
+
+        <section class="teacher-features">
+
+            <div class="teacher-feature">
+
+                <span>🤖</span>
+
+                <strong>
+                    AI Guidance
+                </strong>
+
+                <small>
+                    Step-by-step learning assistance
+                </small>
+
+            </div>
+
+
+            <div class="teacher-feature">
+
+                <span>🎯</span>
+
+                <strong>
+                    Personalized Practice
+                </strong>
+
+                <small>
+                    Practice according to your level
+                </small>
+
+            </div>
+
+
+            <div class="teacher-feature">
+
+                <span>📷</span>
+
+                <strong>
+                    Camera Feedback
+                </strong>
+
+                <small>
+                    AI checks your hand gesture
+                </small>
+
+            </div>
+
+
+            <div class="teacher-feature">
+
+                <span>🌎</span>
+
+                <strong>
+                    ISL + ASL
+                </strong>
+
+                <small>
+                    Learn both sign languages
+                </small>
+
+            </div>
+
+        </section>
+
+
+    </main>
+
+
+</body>
+
+</html>
