@@ -1,17 +1,26 @@
 /* =========================================================
-   SIGN AI - CAMERA + MEDIAPIPE HAND DETECTION
+   SIGN AI - CAMERA CONTROLLER
+   ---------------------------------------------------------
+   ✓ Normal selfie camera preview
+   ✓ Correct Left / Right hand labels
+   ✓ No neon detection glow
+   ✓ Simple readable AI Vision status
+   ✓ Lightweight MediaPipe processing
+   ✓ ML hand landmark bridge
+   ✓ Smooth camera preview
 ========================================================= */
 
-const videoElement =
-    document.getElementById("inputVideo");
 
-const canvasElement =
-    document.getElementById("outputCanvas");
+/* =========================================================
+   DOM ELEMENTS
+========================================================= */
 
-const canvasCtx =
-    canvasElement
-        ? canvasElement.getContext("2d")
-        : null;
+const videoElement = document.getElementById("inputVideo");
+const canvasElement = document.getElementById("outputCanvas");
+
+const canvasCtx = canvasElement
+    ? canvasElement.getContext("2d")
+    : null;
 
 const startCameraBtn =
     document.getElementById("startCameraBtn");
@@ -30,75 +39,268 @@ const handCount =
 
 
 /* =========================================================
-   CAMERA STATE
+   STATE
 ========================================================= */
 
-let camera = null;
-let hands = null;
+let holistic = null;
 let cameraStream = null;
+
 let cameraRunning = false;
+let animationFrameId = null;
+let processingFrame = false;
+
+let lastProcessedTime = 0;
+
+const PROCESS_INTERVAL = 100;
+
+let currentCanvasWidth = 0;
+let currentCanvasHeight = 0;
+
+
+/* =========================================================
+   CAMERA PREVIEW
+   ---------------------------------------------------------
+   Keep video and overlay in the SAME mirrored direction.
+========================================================= */
+
+function applyCameraMirror() {
+
+    if (videoElement) {
+
+        videoElement.style.transform =
+            "scaleX(-1)";
+
+        videoElement.style.transformOrigin =
+            "center center";
+
+    }
+
+    if (canvasElement) {
+
+        canvasElement.style.transform =
+            "scaleX(-1)";
+
+        canvasElement.style.transformOrigin =
+            "center center";
+
+    }
+}
 
 
 /* =========================================================
    CAMERA STATUS
 ========================================================= */
 
-function isCameraRunning() {
-    return cameraRunning;
-}
+window.isSignAICameraRunning = function () {
 
+    if (!cameraRunning || !cameraStream) {
+        return false;
+    }
 
-/* Make available to translator.js */
+    const tracks =
+        cameraStream.getVideoTracks();
 
-window.isSignAICameraRunning =
-    function () {
+    if (!tracks || tracks.length === 0) {
+        return false;
+    }
 
-        if (!cameraRunning) {
-            return false;
-        }
-
-        if (!cameraStream) {
-            return false;
-        }
-
-        const tracks =
-            cameraStream.getVideoTracks();
-
-        if (!tracks.length) {
-            return false;
-        }
-
-        return tracks.some(
-            track =>
-                track.readyState === "live" &&
-                track.enabled
-        );
-    };
+    return tracks.some(track =>
+        track.readyState === "live" &&
+        track.enabled !== false
+    );
+};
 
 
 /* =========================================================
-   MEDIAPIPE RESULTS
+   MEDIAPIPE INITIALIZATION
 ========================================================= */
 
-function onResults(results) {
+function initializeHolistic() {
 
-    if (!canvasElement || !canvasCtx) {
+    if (holistic) {
+        return true;
+    }
+
+    if (typeof Holistic === "undefined") {
+
+        console.error(
+            "MediaPipe Holistic library not loaded."
+        );
+
+        alert(
+            "MediaPipe Holistic load nahi hua. Internet connection check karo."
+        );
+
+        return false;
+    }
+
+    holistic = new Holistic({
+
+        locateFile: function (file) {
+
+            return (
+                "https://cdn.jsdelivr.net/npm/@mediapipe/holistic/" +
+                file
+            );
+
+        }
+
+    });
+
+
+    holistic.setOptions({
+
+        modelComplexity: 0,
+
+        smoothLandmarks: true,
+
+        enableSegmentation: false,
+
+        smoothSegmentation: false,
+
+        refineFaceLandmarks: false,
+
+        minDetectionConfidence: 0.55,
+
+        minTrackingConfidence: 0.55
+
+    });
+
+
+    holistic.onResults(onHolisticResults);
+
+    console.log(
+        "✓ Lightweight MediaPipe Holistic initialized"
+    );
+
+    return true;
+}
+
+
+/* =========================================================
+   CANVAS SIZE
+========================================================= */
+
+function updateCanvasSize() {
+
+    if (!canvasElement || !videoElement) {
         return;
     }
+
+    const width =
+        videoElement.videoWidth;
+
+    const height =
+        videoElement.videoHeight;
+
+    if (width <= 0 || height <= 0) {
+        return;
+    }
+
+    if (
+        currentCanvasWidth === width &&
+        currentCanvasHeight === height
+    ) {
+        return;
+    }
+
+    canvasElement.width = width;
+    canvasElement.height = height;
+
+    currentCanvasWidth = width;
+    currentCanvasHeight = height;
+
+    applyCameraMirror();
+}
+
+
+/* =========================================================
+   SIMPLE DETECTION STATUS
+   ---------------------------------------------------------
+   IMPORTANT:
+   No neon glow.
+   No large green background.
+   Only readable text + check mark.
+========================================================= */
+
+function updateDetectionStatus(
+    faceDetected,
+    bodyDetected,
+    leftHandDetected,
+    rightHandDetected
+) {
+
+    if (!detectionBadge) {
+        return;
+    }
+
+    detectionBadge.classList.remove("hidden");
+
+    detectionBadge.innerHTML = `
+
+        <div class="ai-detection-status">
+
+            <div class="ai-status-title">
+                AI VISION
+            </div>
+
+            <div class="ai-status-items">
+
+                <span class="${faceDetected ? "detected" : ""}">
+                    ${faceDetected ? "✓" : "○"} Face
+                </span>
+
+                <span class="${bodyDetected ? "detected" : ""}">
+                    ${bodyDetected ? "✓" : "○"} Body
+                </span>
+
+                <span class="${leftHandDetected ? "detected" : ""}">
+                    ${leftHandDetected ? "✓" : "○"} Left Hand
+                </span>
+
+                <span class="${rightHandDetected ? "detected" : ""}">
+                    ${rightHandDetected ? "✓" : "○"} Right Hand
+                </span>
+
+            </div>
+
+        </div>
+
+    `;
+}
+
+
+/* =========================================================
+   HOLISTIC RESULTS
+========================================================= */
+
+function onHolisticResults(results) {
 
     if (!cameraRunning) {
         return;
     }
 
+    if (
+        !canvasElement ||
+        !canvasCtx ||
+        !videoElement
+    ) {
+        return;
+    }
 
-    canvasElement.width =
-        videoElement.videoWidth;
+    if (
+        videoElement.videoWidth <= 0 ||
+        videoElement.videoHeight <= 0
+    ) {
+        return;
+    }
 
-    canvasElement.height =
-        videoElement.videoHeight;
 
+    /* =====================================================
+       CANVAS
+    ===================================================== */
 
-    canvasCtx.save();
+    updateCanvasSize();
 
     canvasCtx.clearRect(
         0,
@@ -108,8 +310,188 @@ function onResults(results) {
     );
 
 
-    const detectedHands =
-        results.multiHandLandmarks || [];
+    /* =====================================================
+       IMPORTANT HAND MAPPING
+       
+       Webcam image is mirrored for the user.
+       
+       MediaPipe's raw webcam result can therefore appear
+       opposite to the user's actual hand.
+       
+       Swap the semantic labels here so:
+       
+       User's LEFT  -> Left Hand
+       User's RIGHT -> Right Hand
+    ===================================================== */
+
+    const personLeftHand =
+        results.rightHandLandmarks || [];
+
+    const personRightHand =
+        results.leftHandLandmarks || [];
+
+
+    const face =
+        results.faceLandmarks || [];
+
+    const pose =
+        results.poseLandmarks || [];
+
+
+    /* =====================================================
+       DETECTION FLAGS
+    ===================================================== */
+
+    const leftHandDetected =
+        personLeftHand.length === 21;
+
+    const rightHandDetected =
+        personRightHand.length === 21;
+
+    const faceDetected =
+        face.length > 0;
+
+    const bodyDetected =
+        pose.length > 0;
+
+
+    /* =====================================================
+       HAND COUNT
+    ===================================================== */
+
+    const totalHands =
+        (leftHandDetected ? 1 : 0) +
+        (rightHandDetected ? 1 : 0);
+
+
+    /* =====================================================
+       FULL HOLISTIC BRIDGE
+    ===================================================== */
+
+    if (
+        typeof window.processHolisticResults ===
+        "function"
+    ) {
+
+        try {
+
+            window.processHolisticResults(
+                results
+            );
+
+        } catch (error) {
+
+            console.error(
+                "processHolisticResults error:",
+                error
+            );
+
+        }
+
+    }
+
+
+    /* =====================================================
+       ML HAND BRIDGE
+       
+       Right hand gets priority.
+       Left hand is fallback.
+    ===================================================== */
+
+    if (
+        typeof window.processHandLandmarks ===
+        "function"
+    ) {
+
+        let mlHand = null;
+
+
+        if (rightHandDetected) {
+
+            mlHand =
+                personRightHand;
+
+        } else if (leftHandDetected) {
+
+            mlHand =
+                personLeftHand;
+
+        }
+
+
+        if (
+            mlHand &&
+            mlHand.length === 21
+        ) {
+
+            try {
+
+                window.processHandLandmarks(
+                    mlHand
+                );
+
+            } catch (error) {
+
+                console.error(
+                    "processHandLandmarks error:",
+                    error
+                );
+
+            }
+
+        }
+
+    }
+
+
+    /* =====================================================
+       DRAW HAND LANDMARKS
+       
+       Thin cyan/purple lines.
+       NO neon green.
+       NO glow.
+    ===================================================== */
+
+    if (
+        typeof drawConnectors === "function" &&
+        typeof HAND_CONNECTIONS !== "undefined"
+    ) {
+
+
+        /* ---------------- LEFT HAND ---------------- */
+
+        if (leftHandDetected) {
+
+            drawConnectors(
+                canvasCtx,
+                personLeftHand,
+                HAND_CONNECTIONS,
+                {
+                    color: "#67e8f9",
+                    lineWidth: 1.5
+                }
+            );
+
+        }
+
+
+        /* ---------------- RIGHT HAND ---------------- */
+
+        if (rightHandDetected) {
+
+            drawConnectors(
+                canvasCtx,
+                personRightHand,
+                HAND_CONNECTIONS,
+                {
+                    color: "#a78bfa",
+                    lineWidth: 1.5
+                }
+            );
+
+        }
+
+    }
 
 
     /* =====================================================
@@ -119,128 +501,100 @@ function onResults(results) {
     if (handCount) {
 
         handCount.innerText =
-            `Hands: ${detectedHands.length}`;
+            `Hands: ${totalHands}`;
 
     }
 
 
     /* =====================================================
-       DETECTION BADGE
+       SIMPLE AI VISION UI
     ===================================================== */
 
-    if (detectionBadge) {
-
-        if (detectedHands.length > 0) {
-
-            detectionBadge.classList.remove(
-                "hidden"
-            );
-
-        } else {
-
-            detectionBadge.classList.add(
-                "hidden"
-            );
-
-        }
-
-    }
-
-
-    /* =====================================================
-       DRAW HANDS
-    ===================================================== */
-
-    detectedHands.forEach(
-        function (landmarks) {
-
-            drawConnectors(
-                canvasCtx,
-                landmarks,
-                HAND_CONNECTIONS,
-                {
-                    color: "#20bfff",
-                    lineWidth: 4
-                }
-            );
-
-
-            drawLandmarks(
-                canvasCtx,
-                landmarks,
-                {
-                    color: "#20bfff",
-                    lineWidth: 2,
-                    radius: 4
-                }
-            );
-
-
-            /* =============================================
-               SEND LANDMARKS TO TRANSLATOR
-            ============================================= */
-
-            if (
-                typeof window.processHandLandmarks ===
-                "function"
-            ) {
-
-                window.processHandLandmarks(
-                    landmarks
-                );
-
-            }
-
-        }
+    updateDetectionStatus(
+        faceDetected,
+        bodyDetected,
+        leftHandDetected,
+        rightHandDetected
     );
 
-
-    canvasCtx.restore();
 }
 
 
 /* =========================================================
-   INITIALIZE MEDIAPIPE
+   CAMERA FRAME LOOP
 ========================================================= */
 
-function initializeHands() {
+async function processCameraFrame() {
 
-    if (hands) {
+    if (!cameraRunning) {
+        return;
+    }
+
+    if (!videoElement || !holistic) {
+        return;
+    }
+
+    if (
+        videoElement.readyState <
+        HTMLMediaElement.HAVE_CURRENT_DATA
+    ) {
+
+        animationFrameId =
+            requestAnimationFrame(
+                processCameraFrame
+            );
+
         return;
     }
 
 
-    hands =
-        new Hands({
-
-            locateFile:
-                function (file) {
-
-                    return (
-                        `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
-                    );
-
-                }
-
-        });
+    const now =
+        performance.now();
 
 
-    hands.setOptions({
+    if (
+        !processingFrame &&
+        (
+            now -
+            lastProcessedTime
+        ) >= PROCESS_INTERVAL
+    ) {
 
-        maxNumHands: 2,
+        processingFrame = true;
 
-        modelComplexity: 1,
-
-        minDetectionConfidence: 0.6,
-
-        minTrackingConfidence: 0.6
-
-    });
+        lastProcessedTime = now;
 
 
-    hands.onResults(
-        onResults
-    );
+        try {
+
+            await holistic.send({
+                image: videoElement
+            });
+
+        } catch (error) {
+
+            console.error(
+                "Holistic frame error:",
+                error
+            );
+
+        } finally {
+
+            processingFrame = false;
+
+        }
+
+    }
+
+
+    if (cameraRunning) {
+
+        animationFrameId =
+            requestAnimationFrame(
+                processCameraFrame
+            );
+
+    }
 
 }
 
@@ -261,41 +615,59 @@ async function startCamera() {
     }
 
 
-    if (
-        window.isSignAICameraRunning &&
-        window.isSignAICameraRunning()
-    ) {
+    if (window.isSignAICameraRunning()) {
 
         console.log(
-            "Camera is already running."
+            "Camera already running."
         );
 
         return;
-
     }
 
 
     try {
 
-        if (!hands) {
+        /* =================================================
+           MEDIAPIPE
+        ================================================= */
 
-            initializeHands();
+        if (!initializeHolistic()) {
+            return;
+        }
+
+
+        /* =================================================
+           CAMERA API
+        ================================================= */
+
+        if (
+            !navigator.mediaDevices ||
+            !navigator.mediaDevices.getUserMedia
+        ) {
+
+            throw new Error(
+                "Browser camera API is not available."
+            );
 
         }
 
 
-        /* =============================================
-           GET REAL CAMERA STREAM
-        ============================================= */
+        /* =================================================
+           CAMERA
+        ================================================= */
 
         cameraStream =
             await navigator.mediaDevices.getUserMedia({
 
                 video: {
 
-                    width: 1280,
+                    width: {
+                        ideal: 960
+                    },
 
-                    height: 720,
+                    height: {
+                        ideal: 540
+                    },
 
                     facingMode: "user"
 
@@ -306,74 +678,52 @@ async function startCamera() {
             });
 
 
+        /* =================================================
+           VIDEO
+        ================================================= */
+
         videoElement.srcObject =
             cameraStream;
+
+        videoElement.muted =
+            true;
+
+        videoElement.playsInline =
+            true;
+
+
+        /* =================================================
+           SELFIE VIEW
+        ================================================= */
+
+        applyCameraMirror();
 
 
         await videoElement.play();
 
 
-        cameraRunning =
-            true;
+        /* =================================================
+           STATE
+        ================================================= */
+
+        cameraRunning = true;
+
+        processingFrame = false;
+
+        lastProcessedTime = 0;
+
+        currentCanvasWidth = 0;
+        currentCanvasHeight = 0;
 
 
-        /* =============================================
-           MEDIAPIPE CAMERA LOOP
-        ============================================= */
-
-        camera =
-            new Camera(
-
-                videoElement,
-
-                {
-
-                    onFrame:
-                        async function () {
-
-                            if (!cameraRunning) {
-                                return;
-                            }
-
-
-                            await hands.send({
-
-                                image:
-                                    videoElement
-
-                            });
-
-                        },
-
-                    width: 1280,
-
-                    height: 720
-
-                }
-
-            );
-
-
-        /*
-         * We already have the stream.
-         * Camera utility is used only for
-         * MediaPipe frame processing.
-         */
-
-        await camera.start();
-
-
-        /* =============================================
+        /* =================================================
            UI
-        ============================================= */
+        ================================================= */
 
         if (cameraStatus) {
 
             cameraStatus.innerText =
                 "Camera Active";
-
-            cameraStatus.style.color =
-                "#20bfff";
 
         }
 
@@ -391,14 +741,45 @@ async function startCamera() {
             startCameraBtn.innerHTML =
                 "🔴 Stop Camera";
 
-            startCameraBtn.disabled =
-                false;
+        }
+
+
+        if (handCount) {
+
+            handCount.innerText =
+                "Hands: 0";
 
         }
 
 
+        /* =================================================
+           CANVAS
+        ================================================= */
+
+        updateCanvasSize();
+
+
+        /* =================================================
+           FRAME LOOP
+        ================================================= */
+
+        if (animationFrameId) {
+
+            cancelAnimationFrame(
+                animationFrameId
+            );
+
+        }
+
+
+        animationFrameId =
+            requestAnimationFrame(
+                processCameraFrame
+            );
+
+
         console.log(
-            "SIGN AI CAMERA STARTED."
+            "✓ SIGN AI CAMERA STARTED"
         );
 
     } catch (error) {
@@ -409,19 +790,26 @@ async function startCamera() {
         );
 
 
-        cameraRunning =
-            false;
+        cameraRunning = false;
+        processingFrame = false;
 
 
         if (cameraStream) {
 
             cameraStream
                 .getTracks()
-                .forEach(
-                    track => track.stop()
+                .forEach(track =>
+                    track.stop()
                 );
 
-            cameraStream =
+            cameraStream = null;
+
+        }
+
+
+        if (videoElement) {
+
+            videoElement.srcObject =
                 null;
 
         }
@@ -432,15 +820,26 @@ async function startCamera() {
             cameraStatus.innerText =
                 "Camera Error";
 
-            cameraStatus.style.color =
-                "#ff6262";
-
         }
 
 
-        alert(
-            "Camera access nahi mil pa raha. Browser me camera permission Allow karo."
-        );
+        if (
+            error.name ===
+            "NotAllowedError"
+        ) {
+
+            alert(
+                "Camera permission denied hai. Browser settings me camera Allow karo."
+            );
+
+        } else {
+
+            alert(
+                "Camera start nahi ho pa raha: " +
+                error.message
+            );
+
+        }
 
     }
 
@@ -458,78 +857,72 @@ function stopCamera() {
     );
 
 
-    /* =============================================
-       STOP FRAME LOOP
-    ============================================= */
+    cameraRunning = false;
 
-    cameraRunning =
-        false;
+    processingFrame = false;
+
+    lastProcessedTime = 0;
 
 
-    /* =============================================
-       STOP CAMERA UTILITY
-    ============================================= */
+    /* =====================================================
+       STOP ANIMATION
+    ===================================================== */
 
-    if (camera) {
+    if (animationFrameId) {
 
-        try {
+        cancelAnimationFrame(
+            animationFrameId
+        );
 
-            camera.stop();
-
-        } catch (error) {
-
-            console.warn(
-                "Camera utility stop warning:",
-                error
-            );
-
-        }
-
-        camera =
-            null;
+        animationFrameId = null;
 
     }
 
 
-    /* =============================================
-       STOP REAL MEDIA STREAM
-    ============================================= */
+    /* =====================================================
+       STOP STREAM
+    ===================================================== */
 
     if (cameraStream) {
 
         cameraStream
             .getTracks()
-            .forEach(
-                function (track) {
-
-                    track.stop();
-
-                }
+            .forEach(track =>
+                track.stop()
             );
 
-        cameraStream =
-            null;
+        cameraStream = null;
 
     }
 
 
-    /* =============================================
-       CLEAR VIDEO
-    ============================================= */
+    /* =====================================================
+       VIDEO
+    ===================================================== */
 
     if (videoElement) {
 
-        videoElement.pause();
+        try {
 
-        videoElement.srcObject =
-            null;
+            videoElement.pause();
+
+        } catch (error) {
+
+            console.debug(
+                "Video pause error:",
+                error
+            );
+
+        }
+
+        videoElement.srcObject = null;
 
     }
 
 
-    /* =============================================
-       CLEAR CANVAS
-    ============================================= */
+    /* =====================================================
+       CANVAS
+    ===================================================== */
 
     if (
         canvasElement &&
@@ -546,9 +939,13 @@ function stopCamera() {
     }
 
 
-    /* =============================================
-       CLEAR DETECTION
-    ============================================= */
+    currentCanvasWidth = 0;
+    currentCanvasHeight = 0;
+
+
+    /* =====================================================
+       UI RESET
+    ===================================================== */
 
     if (handCount) {
 
@@ -567,17 +964,10 @@ function stopCamera() {
     }
 
 
-    /* =============================================
-       UI
-    ============================================= */
-
     if (cameraStatus) {
 
         cameraStatus.innerText =
             "Camera Off";
-
-        cameraStatus.style.color =
-            "#ff6262";
 
     }
 
@@ -595,32 +985,64 @@ function stopCamera() {
         startCameraBtn.innerHTML =
             "🟢 Start Camera";
 
-        startCameraBtn.disabled =
-            false;
-
     }
 
 
-    /* Tell translator to stop */
+    /* =====================================================
+       CALLBACKS
+    ===================================================== */
+
     if (
         typeof window.onSignAICameraStopped ===
         "function"
     ) {
 
-        window.onSignAICameraStopped();
+        try {
+
+            window.onSignAICameraStopped();
+
+        } catch (error) {
+
+            console.error(
+                "Translator stop callback error:",
+                error
+            );
+
+        }
+
+    }
+
+
+    if (
+        typeof window.stopSignAIMLCapture ===
+        "function"
+    ) {
+
+        try {
+
+            window.stopSignAIMLCapture();
+
+        } catch (error) {
+
+            console.error(
+                "ML cleanup error:",
+                error
+            );
+
+        }
 
     }
 
 
     console.log(
-        "SIGN AI CAMERA STOPPED."
+        "✓ SIGN AI CAMERA STOPPED"
     );
 
 }
 
 
 /* =========================================================
-   START / STOP BUTTON
+   CAMERA BUTTON
 ========================================================= */
 
 if (startCameraBtn) {
@@ -629,7 +1051,9 @@ if (startCameraBtn) {
         "click",
         function () {
 
-            if (cameraRunning) {
+            if (
+                window.isSignAICameraRunning()
+            ) {
 
                 stopCamera();
 
@@ -656,4 +1080,24 @@ window.addEventListener(
         stopCamera();
 
     }
+);
+
+
+/* =========================================================
+   GLOBAL EXPORTS
+========================================================= */
+
+window.startSignAICamera =
+    startCamera;
+
+window.stopSignAICamera =
+    stopCamera;
+
+
+/* =========================================================
+   READY
+========================================================= */
+
+console.log(
+    "✓ SIGN AI camera.js loaded"
 );

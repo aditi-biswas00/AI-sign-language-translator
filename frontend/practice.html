@@ -2,27 +2,49 @@
 <html lang="en">
 
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
 
     <title>SignAI | Practice</title>
 
-    <link rel="stylesheet" href="css/style.css">
+    <link
+        rel="stylesheet"
+        href="css/style.css"
+    >
 
-    <!-- MediaPipe -->
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"
-        crossorigin="anonymous"></script>
+    <!-- =====================================================
+         MEDIAPIPE
+    ====================================================== -->
 
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"
-        crossorigin="anonymous"></script>
+    <script
+        src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"
+        crossorigin="anonymous">
+    </script>
 
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"
-        crossorigin="anonymous"></script>
+    <script
+        src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"
+        crossorigin="anonymous">
+    </script>
+
+    <script
+        src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"
+        crossorigin="anonymous">
+    </script>
+
 </head>
+
 
 <body>
 
-    <!-- ================= NAVBAR ================= -->
+
+    <!-- =====================================================
+         NAVBAR
+    ====================================================== -->
 
     <header class="navbar">
 
@@ -32,13 +54,24 @@
                 🖐
             </div>
 
-            <div>
-                <span class="logo-main">Sign</span>
-                <span class="logo-ai">AI</span>
+            <div class="logo-text">
+
+                <div>
+
+                    <span class="logo-main">
+                        Sign
+                    </span>
+
+                    <span class="logo-ai">
+                        AI
+                    </span>
+
+                </div>
 
                 <small>
                     Sign Language Intelligence
                 </small>
+
             </div>
 
         </div>
@@ -58,7 +91,10 @@
                 Learning
             </a>
 
-            <a href="practice.html" class="active">
+            <a
+                href="practice.html"
+                class="active"
+            >
                 Practice
             </a>
 
@@ -75,11 +111,18 @@
 
         <div class="nav-actions">
 
-            <button class="language-btn">
+            <button
+                class="language-btn"
+                type="button"
+            >
                 🇮🇳 ISL <span>⌄</span>
             </button>
 
-            <button class="login-btn">
+
+            <button
+                class="login-btn"
+                type="button"
+            >
                 Login
             </button>
 
@@ -88,36 +131,35 @@
     </header>
 
 
-    <!-- ================= PRACTICE ================= -->
+
+    <!-- =====================================================
+         PRACTICE PAGE
+    ====================================================== -->
 
     <main class="practice-page">
 
-        <section class="practice-heading">
 
-            <span class="section-tag">
-                AI POWERED PRACTICE
-            </span>
-
-            <h1>
-                Practice Your
-                <span>Sign Language</span>
-            </h1>
-
-            <p>
-                Perform the target sign in front of your camera
-                and get instant AI feedback.
-            </p>
-
-        </section>
+        <!-- =================================================
+             PAGE INTRO
+        ================================================== -->
 
 
-        <!-- ================= CONTROLS ================= -->
+
+
+        <!-- =================================================
+             PRACTICE CONTROLS
+        ================================================== -->
 
         <section class="practice-controls">
 
+
+            <!-- LANGUAGE -->
+
             <div class="practice-select">
 
-                <label>LANGUAGE</label>
+                <label for="practiceLanguage">
+                    LANGUAGE
+                </label>
 
                 <select id="practiceLanguage">
 
@@ -134,22 +176,23 @@
             </div>
 
 
+
+            <!-- CATEGORY -->
+
             <div class="practice-select">
 
-                <label>CATEGORY</label>
+                <label for="practiceCategory">
+                    CATEGORY
+                </label>
 
                 <select id="practiceCategory">
 
                     <option value="alphabet">
-                        Alphabet
+                        🔤 Alphabet
                     </option>
 
                     <option value="numbers">
-                        Numbers
-                    </option>
-
-                    <option value="words">
-                        Common Words
+                        🔢 Numbers
                     </option>
 
                 </select>
@@ -157,9 +200,14 @@
             </div>
 
 
+
+            <!-- TARGET -->
+
             <div class="practice-select">
 
-                <label>TARGET SIGN</label>
+                <label for="targetSign">
+                    TARGET SIGN
+                </label>
 
                 <select id="targetSign">
 
@@ -168,89 +216,159 @@
                     <option value="C">C</option>
                     <option value="D">D</option>
                     <option value="E">E</option>
+                    <option value="F">F</option>
+                    <option value="G">G</option>
+                    <option value="H">H</option>
+                    <option value="I">I</option>
+                    <option value="J">J</option>
+                    <option value="K">K</option>
+                    <option value="L">L</option>
+                    <option value="M">M</option>
+                    <option value="N">N</option>
+                    <option value="O">O</option>
+                    <option value="P">P</option>
+                    <option value="Q">Q</option>
+                    <option value="R">R</option>
+                    <option value="S">S</option>
+                    <option value="T">T</option>
+                    <option value="U">U</option>
+                    <option value="V">V</option>
+                    <option value="W">W</option>
+                    <option value="X">X</option>
+                    <option value="Y">Y</option>
+                    <option value="Z">Z</option>
 
                 </select>
 
             </div>
 
 
-            <button
-                id="practiceStartBtn"
-                class="practice-start-btn">
 
-                📷 Start Practice
+            <!-- START -->
 
-            </button>
+            <div class="practice-camera-controls">
+
+                <button
+                    id="practiceStartBtn"
+                    class="practice-start-btn"
+                    type="button"
+                >
+                    📷 Start Practice
+                </button>
+
+            </div>
+
 
         </section>
 
 
-        <!-- ================= WORKSPACE ================= -->
+
+        <!-- =================================================
+             MAIN WORKSPACE
+        ================================================== -->
 
         <section class="practice-workspace">
 
 
-            <!-- CAMERA -->
+            <!-- =================================================
+                 CAMERA CARD
+            ================================================== -->
 
             <div class="practice-camera-card">
 
+
+                <!-- HEADER -->
+
                 <div class="practice-panel-header">
 
-                    <div>
+                    <div class="practice-title-group">
 
-                        <span class="live-dot"></span>
+                        <span class="panel-icon blue-icon">
+                            ✦
+                        </span>
 
-                        <strong>
-                            LIVE CAMERA
-                        </strong>
+                        <div>
+
+                            <strong>
+                                LIVE CAMERA
+                            </strong>
+
+                            <small>
+                                Show the selected gesture clearly
+                            </small>
+
+                        </div>
 
                     </div>
 
-                    <span id="practiceCameraStatus">
+
+                    <span
+                        id="practiceCameraStatus"
+                        class="practice-status"
+                    >
                         Camera Off
                     </span>
 
                 </div>
 
 
+
+                <!-- CAMERA -->
+
                 <div class="practice-camera">
+
 
                     <video
                         id="practiceVideo"
                         autoplay
                         playsinline
-                        muted>
-                    </video>
+                        muted
+                    ></video>
 
 
                     <canvas
-                        id="practiceCanvas">
-                    </canvas>
+                        id="practiceCanvas"
+                    ></canvas>
 
+
+
+                    <!-- PLACEHOLDER -->
 
                     <div
                         id="practicePlaceholder"
-                        class="practice-placeholder">
+                        class="practice-placeholder"
+                    >
 
-                        <div>
+                        <div class="practice-placeholder-icon">
                             📷
                         </div>
+
 
                         <h3>
                             Ready to Practice
                         </h3>
+
 
                         <p>
                             Click Start Practice and show
                             the target sign to the camera.
                         </p>
 
+
+                        <span class="camera-tip">
+                            Keep your hand clearly visible
+                        </span>
+
                     </div>
 
 
+
+                    <!-- HAND BADGE -->
+
                     <div
                         id="practiceHandBadge"
-                        class="practice-hand-badge hidden">
+                        class="practice-hand-badge hidden"
+                    >
 
                         <span></span>
 
@@ -258,8 +376,24 @@
 
                     </div>
 
+
+
+                    <!-- CAMERA CORNERS -->
+
+                    <div class="camera-corner corner-tl"></div>
+
+                    <div class="camera-corner corner-tr"></div>
+
+                    <div class="camera-corner corner-bl"></div>
+
+                    <div class="camera-corner corner-br"></div>
+
+
                 </div>
 
+
+
+                <!-- CAMERA FOOTER -->
 
                 <div class="practice-camera-footer">
 
@@ -267,33 +401,59 @@
                         Hands: 0
                     </span>
 
+
                     <span>
                         🔵 Hand-only detection
                     </span>
 
                 </div>
 
+
             </div>
 
 
-            <!-- RESULT -->
+
+            <!-- =================================================
+                 AI RESULT CARD
+            ================================================== -->
 
             <div class="practice-result-card">
 
+
+                <!-- HEADER -->
+
                 <div class="practice-panel-header">
 
-                    <strong>
-                        🧠 AI FEEDBACK
-                    </strong>
+                    <div class="practice-title-group">
+
+                        <span class="panel-icon purple-icon">
+                            ✨
+                        </span>
+
+                        <div>
+
+                            <strong>
+                                PRACTICE FEEDBACK
+                            </strong>
+
+                            <small>
+                                Gesture recognition result
+                            </small>
+
+                        </div>
+
+                    </div>
+
 
                     <span class="ai-status">
-                        ML Ready
+                        ● ML Ready
                     </span>
 
                 </div>
 
 
-                <!-- TARGET -->
+
+                <!-- TARGET SIGN -->
 
                 <div class="target-section">
 
@@ -301,9 +461,11 @@
                         TARGET SIGN
                     </span>
 
+
                     <strong id="targetDisplay">
                         A
                     </strong>
+
 
                     <small>
                         Perform this sign
@@ -312,13 +474,15 @@
                 </div>
 
 
+
                 <!-- PREDICTION -->
 
                 <div class="practice-prediction">
 
                     <span>
-                        DETECTED SIGN
+                        AI PREDICTION
                     </span>
+
 
                     <strong id="practicePrediction">
                         —
@@ -327,15 +491,17 @@
                 </div>
 
 
+
                 <!-- CONFIDENCE -->
 
-                <div class="practice-confidence">
+                <div class="confidence-section">
 
-                    <div>
+                    <div class="confidence-header">
 
                         <span>
-                            Confidence
+                            CONFIDENCE
                         </span>
+
 
                         <strong id="practiceConfidence">
                             0%
@@ -347,12 +513,13 @@
                     <div class="practice-progress">
 
                         <div
-                            id="practiceProgress">
-                        </div>
+                            id="practiceProgress"
+                        ></div>
 
                     </div>
 
                 </div>
+
 
 
                 <!-- SCORE -->
@@ -365,17 +532,20 @@
                             PRACTICE SCORE
                         </span>
 
+
                         <strong id="practiceScore">
                             0
                         </strong>
 
                     </div>
 
+
                     <div>
                         / 100
                     </div>
 
                 </div>
+
 
 
                 <!-- FEEDBACK -->
@@ -387,6 +557,7 @@
                         <span>
                             ✨
                         </span>
+
 
                         <strong>
                             AI Feedback
@@ -405,58 +576,77 @@
                 </div>
 
 
+
                 <!-- ACTIONS -->
 
                 <div class="practice-actions">
 
                     <button
                         id="tryAgainBtn"
-                        class="try-again-btn">
-
+                        class="try-again-btn"
+                        type="button"
+                    >
                         ↻ Try Again
-
                     </button>
 
 
                     <button
                         id="nextSignBtn"
-                        class="next-sign-btn">
-
+                        class="next-sign-btn"
+                        type="button"
+                    >
                         Next Sign →
-
                     </button>
 
                 </div>
 
+
             </div>
+
 
         </section>
 
 
-        <!-- ================= PROGRESS ================= -->
+
+        <!-- =================================================
+             PRACTICE PROGRESS
+        ================================================== -->
 
         <section class="practice-progress-section">
 
-            <div>
 
-                <span class="section-tag">
+            <div class="practice-progress-heading">
+
+                <span class="mini-label">
                     YOUR PRACTICE
                 </span>
+
 
                 <h2>
                     Keep Improving
                 </h2>
 
+
+                <p>
+                    Track your practice and improve
+                    your sign recognition accuracy.
+                </p>
+
             </div>
 
 
+
             <div class="practice-stats">
+
+
+                <!-- SIGNS -->
 
                 <div class="practice-stat">
 
                     <span>
                         SIGNS PRACTICED
                     </span>
+
 
                     <strong id="signsPracticed">
                         0
@@ -465,18 +655,25 @@
                 </div>
 
 
+
+                <!-- BEST -->
+
                 <div class="practice-stat">
 
                     <span>
                         BEST SCORE
                     </span>
 
-                    <strong>
+
+                    <strong id="bestScore">
                         0%
                     </strong>
 
                 </div>
 
+
+
+                <!-- STREAK -->
 
                 <div class="practice-stat">
 
@@ -484,20 +681,32 @@
                         CURRENT STREAK
                     </span>
 
-                    <strong>
+
+                    <strong id="currentStreak">
                         0
                     </strong>
 
                 </div>
 
+
             </div>
 
+
         </section>
+
 
     </main>
 
 
+
+    <!-- =====================================================
+         JS
+    ====================================================== -->
+
     <script src="js/practice.js"></script>
+
+    <script src="js/ui-effects.js"></script>
+
 
 </body>
 

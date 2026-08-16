@@ -22,7 +22,10 @@
 
 <body>
 
-    <!-- ================= NAVBAR ================= -->
+
+    <!-- =====================================================
+         NAVBAR
+    ====================================================== -->
 
     <header class="navbar">
 
@@ -32,9 +35,10 @@
                 🖐
             </div>
 
-            <div>
+            <div class="logo-text">
 
                 <div>
+
                     <span class="logo-main">
                         Sign
                     </span>
@@ -42,6 +46,7 @@
                     <span class="logo-ai">
                         AI
                     </span>
+
                 </div>
 
                 <small>
@@ -78,7 +83,7 @@
                 AI Teacher
             </a>
 
-            <a href="#">
+            <a href="about.html">
                 About
             </a>
 
@@ -87,11 +92,18 @@
 
         <div class="nav-actions">
 
-            <button class="language-btn">
-                IN ISL ▾
+            <button
+                class="language-btn"
+                type="button"
+            >
+                🇮🇳 ISL <span>⌄</span>
             </button>
 
-            <button class="login-btn">
+
+            <button
+                class="login-btn"
+                type="button"
+            >
                 Login
             </button>
 
@@ -100,48 +112,42 @@
     </header>
 
 
-    <!-- ================= AI TEACHER ================= -->
+
+    <!-- =====================================================
+         AI TEACHER PAGE
+    ====================================================== -->
 
     <main class="ai-teacher-page">
 
 
-        <!-- HERO -->
-
-        <section class="ai-teacher-heading">
-
-            <span class="section-tag">
-                AI-POWERED LEARNING
-            </span>
-
-            <h1>
-                Learn Sign Language
-                <span>with AI</span>
-            </h1>
-
-            <p>
-                Your personal AI teacher for learning,
-                practicing and understanding sign language.
-            </p>
-
-        </section>
+        <!-- =================================================
+             PAGE INTRO
+        ================================================== -->
 
 
-        <!-- ================= CONTROLS ================= -->
+
+        <!-- =================================================
+             CONTROLS
+        ================================================== -->
 
         <section class="teacher-controls">
 
 
+            <!-- LANGUAGE -->
+
             <div class="teacher-field">
 
-                <label>
+                <label for="teacherLanguage">
                     SIGN LANGUAGE
                 </label>
+
 
                 <select id="teacherLanguage">
 
                     <option value="ISL">
                         🇮🇳 Indian Sign Language
                     </option>
+
 
                     <option value="ASL">
                         🇺🇸 American Sign Language
@@ -152,11 +158,15 @@
             </div>
 
 
+
+            <!-- LEVEL -->
+
             <div class="teacher-field">
 
-                <label>
+                <label for="teacherLevel">
                     LEARNING LEVEL
                 </label>
+
 
                 <select id="teacherLevel">
 
@@ -164,9 +174,11 @@
                         Beginner
                     </option>
 
+
                     <option value="intermediate">
                         Intermediate
                     </option>
+
 
                     <option value="advanced">
                         Advanced
@@ -177,28 +189,35 @@
             </div>
 
 
+
+            <!-- TOPIC -->
+
             <div class="teacher-field">
 
-                <label>
+                <label for="teacherTopic">
                     TOPIC
                 </label>
+
 
                 <select id="teacherTopic">
 
                     <option value="alphabet">
-                        🔤 Alphabet
+                        Alphabet
                     </option>
+
 
                     <option value="numbers">
-                        🔢 Numbers
+                        Numbers
                     </option>
+
 
                     <option value="words">
-                        👋 Common Words
+                        Common Words
                     </option>
 
+
                     <option value="sentences">
-                        💬 Sentences
+                        Sentences
                     </option>
 
                 </select>
@@ -206,89 +225,214 @@
             </div>
 
 
+
+            <!-- START -->
+
             <button
                 id="startLessonBtn"
                 class="teacher-start-btn"
+                type="button"
             >
                 Start Lesson →
             </button>
 
+
         </section>
 
 
-        <!-- ================= WORKSPACE ================= -->
+
+        <!-- =================================================
+             WORKSPACE
+        ================================================== -->
 
         <section class="teacher-workspace">
 
 
-            <!-- LESSON CARD -->
+            <!-- =================================================
+                 LESSON CARD
+            ================================================== -->
 
             <div class="teacher-card">
 
+
+                <!-- HEADER -->
+
                 <div class="teacher-card-header">
 
-                    <span>
-                        📚 CURRENT LESSON
-                    </span>
+                    <div class="teacher-header-title">
 
-                    <span id="lessonStatus">
+                        <span class="panel-icon blue-icon">
+                            📚
+                        </span>
+
+
+                        <div>
+
+                            <strong>
+                                CURRENT LESSON
+                            </strong>
+
+
+                            <small>
+                                Follow the demonstrated sign
+                            </small>
+
+                        </div>
+
+                    </div>
+
+
+                    <span
+                        id="lessonStatus"
+                        class="lesson-status"
+                    >
                         Ready
                     </span>
 
                 </div>
 
 
+
+                <!-- LESSON CONTENT -->
+
                 <div class="lesson-content">
 
-                    <span class="lesson-number">
+
+                    <span
+                        class="lesson-number"
+                        id="lessonNumber"
+                    >
                         LESSON 01
                     </span>
 
-                    <h2 id="lessonTitle">
-                        Letter A
-                    </h2>
+
+                    <div class="lesson-title-row">
+
+                        <div>
+
+                            <span class="mini-label">
+                                SIGN
+                            </span>
 
 
-                    <div class="sign-display">
+                            <h2 id="lessonTitle">
+                                Letter A
+                            </h2>
 
-                        <div class="sign-hand">
-                            🖐
+                        </div>
+
+
+                        <div class="teacher-level-pill">
+                            Beginner
                         </div>
 
                     </div>
 
 
-                    <h3 id="lessonWord">
-                        A
-                    </h3>
+
+                    <!-- SIGN DISPLAY -->
+
+                    <div class="sign-display">
+
+                        <div class="sign-display-glow"></div>
+
+
+                        <div
+                            class="sign-hand"
+                            id="teacherSignDisplay"
+                        >
+                            🖐
+                        </div>
+
+
+                        <div class="sign-display-label">
+                            SIGN DEMONSTRATION
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- CURRENT WORD -->
+
+                    <div class="teacher-word">
+
+                        <span>
+                            CURRENT SIGN
+                        </span>
+
+
+                        <h3 id="lessonWord">
+                            A
+                        </h3>
+
+                    </div>
+
+
+
+                    <!-- DESCRIPTION -->
 
                     <p id="lessonDescription">
+
                         Learn the correct hand position
                         for this sign.
+
                     </p>
 
+
+
+                    <!-- DEMO -->
 
                     <button
                         id="showDemoBtn"
                         class="demo-btn"
+                        type="button"
                     >
+
                         ▶ Watch Sign Demo
+
                     </button>
+
 
                 </div>
 
             </div>
 
 
-            <!-- AI TEACHER CARD -->
+
+            <!-- =================================================
+                 AI TEACHER CARD
+            ================================================== -->
 
             <div class="teacher-card ai-card">
 
+
+                <!-- HEADER -->
+
                 <div class="teacher-card-header">
 
-                    <span>
-                        🧠 AI TEACHER
-                    </span>
+                    <div class="teacher-header-title">
+
+                        <span class="panel-icon purple-icon">
+                            
+                        </span>
+
+
+                        <div>
+
+                            <strong>
+                                AI TEACHER
+                            </strong>
+
+
+                            <small>
+                                Personal learning assistant
+                            </small>
+
+                        </div>
+
+                    </div>
+
 
                     <span class="ai-ready">
                         ● READY
@@ -297,17 +441,30 @@
                 </div>
 
 
+
+                <!-- AI CONTENT -->
+
                 <div class="ai-teacher-content">
 
+
+                    <!-- AVATAR -->
+
                     <div class="teacher-avatar">
-                        🧠
+                        
                     </div>
+
+
+                    <span class="mini-label">
+                        AI LEARNING ASSISTANT
+                    </span>
 
 
                     <h2>
                         Hello! I'm your AI Teacher
                     </h2>
 
+
+                    <!-- MESSAGE -->
 
                     <p id="teacherMessage">
 
@@ -317,50 +474,89 @@
                     </p>
 
 
+
+                    <!-- TIPS -->
+
                     <div class="teacher-tips">
 
-                        <div>
-                            ✓ Keep your hand clearly visible
-                        </div>
 
                         <div>
-                            ✓ Follow the demonstrated gesture
+
+                            <span>
+                                ✓
+                            </span>
+
+                            Keep your hand clearly visible
+
                         </div>
 
+
                         <div>
-                            ✓ Practice slowly and accurately
+
+                            <span>
+                                ✓
+                            </span>
+
+                            Follow the demonstrated gesture
+
                         </div>
+
+
+                        <div>
+
+                            <span>
+                                ✓
+                            </span>
+
+                            Practice slowly and accurately
+
+                        </div>
+
 
                     </div>
 
 
+
+                    <!-- ASK -->
+
                     <button
                         id="askTeacherBtn"
                         class="ask-teacher-btn"
+                        type="button"
                     >
-                        💬 Ask AI Teacher
+
+                        Ask AI Teacher
+
                     </button>
+
 
                 </div>
 
             </div>
 
+
         </section>
 
 
-        <!-- ================= PRACTICE ================= -->
+
+        <!-- =================================================
+             PRACTICE CTA
+        ================================================== -->
 
         <section class="teacher-practice-card">
 
+
             <div>
 
-                <span class="section-tag">
-                    PRACTICE
+                <span class="mini-label">
+                    CAMERA PRACTICE
                 </span>
+
 
                 <h2>
                     Ready to practice?
                 </h2>
+
 
                 <p>
                     Use your camera and let AI check
@@ -377,20 +573,29 @@
                 Start Camera Practice →
             </a>
 
+
         </section>
 
 
-        <!-- ================= FEATURES ================= -->
+
+        <!-- =================================================
+             FEATURES
+        ================================================== -->
 
         <section class="teacher-features">
 
+
             <div class="teacher-feature">
 
-                <span>🤖</span>
+                <span>
+                    🤖
+                </span>
+
 
                 <strong>
                     AI Guidance
                 </strong>
+
 
                 <small>
                     Step-by-step learning assistance
@@ -399,13 +604,18 @@
             </div>
 
 
+
             <div class="teacher-feature">
 
-                <span>🎯</span>
+                <span>
+                    🎯
+                </span>
+
 
                 <strong>
                     Personalized Practice
                 </strong>
+
 
                 <small>
                     Practice according to your level
@@ -414,13 +624,18 @@
             </div>
 
 
+
             <div class="teacher-feature">
 
-                <span>📷</span>
+                <span>
+                    📷
+                </span>
+
 
                 <strong>
                     Camera Feedback
                 </strong>
+
 
                 <small>
                     AI checks your hand gesture
@@ -429,13 +644,18 @@
             </div>
 
 
+
             <div class="teacher-feature">
 
-                <span>🌎</span>
+                <span>
+                    🌎
+                </span>
+
 
                 <strong>
                     ISL + ASL
                 </strong>
+
 
                 <small>
                     Learn both sign languages
@@ -443,10 +663,19 @@
 
             </div>
 
+
         </section>
 
 
     </main>
+
+
+
+    <!-- =====================================================
+         LIGHTWEIGHT UI EFFECTS ONLY
+    ====================================================== -->
+
+    <script src="js/ui-effects.js"></script>
 
 
 </body>

@@ -2,27 +2,49 @@
 <html lang="en">
 
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
 
     <title>SignAI | Dataset Lab</title>
 
-    <link rel="stylesheet" href="css/style.css">
+    <link
+        rel="stylesheet"
+        href="css/style.css"
+    >
 
-    <!-- MediaPipe Hands -->
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"
-        crossorigin="anonymous"></script>
+    <!-- =====================================================
+         MEDIAPIPE HANDS
+    ====================================================== -->
 
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"
-        crossorigin="anonymous"></script>
+    <script
+        src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"
+        crossorigin="anonymous">
+    </script>
 
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"
-        crossorigin="anonymous"></script>
+    <script
+        src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"
+        crossorigin="anonymous">
+    </script>
+
+    <script
+        src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"
+        crossorigin="anonymous">
+    </script>
+
 </head>
+
 
 <body>
 
-    <!-- ================= NAVBAR ================= -->
+
+    <!-- =====================================================
+         NAVBAR
+    ====================================================== -->
 
     <header class="navbar">
 
@@ -32,13 +54,24 @@
                 🖐
             </div>
 
-            <div>
-                <span class="logo-main">Sign</span>
-                <span class="logo-ai">AI</span>
+            <div class="logo-text">
+
+                <div>
+
+                    <span class="logo-main">
+                        Sign
+                    </span>
+
+                    <span class="logo-ai">
+                        AI
+                    </span>
+
+                </div>
 
                 <small>
                     Sign Language Intelligence
                 </small>
+
             </div>
 
         </div>
@@ -62,7 +95,14 @@
                 Practice
             </a>
 
-            <a href="dataset.html" class="active">
+            <a href="ai-teacher.html">
+                AI Teacher
+            </a>
+
+            <a
+                href="dataset.html"
+                class="active"
+            >
                 Dataset
             </a>
 
@@ -71,11 +111,18 @@
 
         <div class="nav-actions">
 
-            <button class="language-btn">
+            <button
+                class="language-btn"
+                type="button"
+            >
                 🧠 ML Lab
             </button>
 
-            <button class="login-btn">
+
+            <button
+                class="login-btn"
+                type="button"
+            >
                 Login
             </button>
 
@@ -84,36 +131,29 @@
     </header>
 
 
-    <!-- ================= DATASET PAGE ================= -->
+
+    <!-- =====================================================
+         DATASET PAGE
+    ====================================================== -->
 
     <main class="dataset-page">
 
-        <section class="dataset-heading">
 
-            <span class="section-tag">
-                MACHINE LEARNING DATASET
-            </span>
-
-            <h1>
-                Sign Gesture
-                <span>Dataset Lab</span>
-            </h1>
-
-            <p>
-                Create ISL and ASL hand gesture datasets using
-                real-time camera hand landmarks.
-            </p>
-
-        </section>
-
-
-        <!-- ================= CONTROLS ================= -->
+        <!-- =================================================
+             CONTROLS
+        ================================================== -->
 
         <section class="dataset-top-controls">
 
+
+            <!-- LANGUAGE -->
+
             <div class="dataset-field">
 
-                <label>SIGN LANGUAGE</label>
+                <label for="datasetLanguage">
+                    SIGN LANGUAGE
+                </label>
+
 
                 <select id="datasetLanguage">
 
@@ -130,9 +170,15 @@
             </div>
 
 
+
+            <!-- CATEGORY -->
+
             <div class="dataset-field">
 
-                <label>CATEGORY</label>
+                <label for="datasetCategory">
+                    CATEGORY
+                </label>
+
 
                 <select id="datasetCategory">
 
@@ -153,9 +199,15 @@
             </div>
 
 
+
+            <!-- GESTURE -->
+
             <div class="dataset-field">
 
-                <label>GESTURE</label>
+                <label for="gestureLabel">
+                    GESTURE
+                </label>
+
 
                 <select id="gestureLabel">
                 </select>
@@ -163,9 +215,15 @@
             </div>
 
 
+
+            <!-- SAMPLES -->
+
             <div class="dataset-field">
 
-                <label>SAMPLES</label>
+                <label for="sampleTarget">
+                    SAMPLES
+                </label>
+
 
                 <select id="sampleTarget">
 
@@ -177,7 +235,10 @@
                         20 Samples
                     </option>
 
-                    <option value="30" selected>
+                    <option
+                        value="30"
+                        selected
+                    >
                         30 Samples
                     </option>
 
@@ -189,69 +250,117 @@
 
             </div>
 
+
         </section>
 
 
-        <!-- ================= WORKSPACE ================= -->
+
+        <!-- =================================================
+             DATASET WORKSPACE
+        ================================================== -->
 
         <section class="dataset-workspace">
 
 
-            <!-- CAMERA -->
+            <!-- =================================================
+                 CAMERA CARD
+            ================================================== -->
 
             <div class="dataset-card">
 
+
+                <!-- HEADER -->
+
                 <div class="dataset-card-header">
 
-                    <strong>
-                        🔵 HAND CAPTURE
-                    </strong>
+                    <div class="dataset-header-title">
 
-                    <span id="datasetStatus">
+                        <span class="panel-icon blue-icon">
+                            🖐
+                        </span>
+
+                        <div>
+
+                            <strong>
+                                HAND CAPTURE
+                            </strong>
+
+                            <small>
+                                Collect hand landmark samples
+                            </small>
+
+                        </div>
+
+                    </div>
+
+
+                    <span
+                        id="datasetStatus"
+                        class="dataset-status"
+                    >
                         Camera Off
                     </span>
 
                 </div>
 
 
+
+                <!-- CAMERA -->
+
                 <div class="dataset-camera">
+
 
                     <video
                         id="datasetVideo"
                         autoplay
                         playsinline
-                        muted>
-                    </video>
+                        muted
+                    ></video>
 
 
                     <canvas
-                        id="datasetCanvas">
-                    </canvas>
+                        id="datasetCanvas"
+                    ></canvas>
 
+
+
+                    <!-- PLACEHOLDER -->
 
                     <div
                         id="datasetPlaceholder"
-                        class="dataset-placeholder">
+                        class="dataset-placeholder"
+                    >
 
-                        <div>
+                        <div class="dataset-placeholder-icon">
                             🖐
                         </div>
+
 
                         <h3>
                             Dataset Camera
                         </h3>
+
 
                         <p>
                             Start the camera and place your
                             hand clearly inside the frame.
                         </p>
 
+
+                        <span>
+                            21 hand landmarks will be extracted
+                        </span>
+
                     </div>
 
 
+
+                    <!-- HAND BADGE -->
+
                     <div
                         id="datasetHandBadge"
-                        class="dataset-hand-badge hidden">
+                        class="dataset-hand-badge hidden"
+                    >
 
                         <span></span>
 
@@ -259,67 +368,120 @@
 
                     </div>
 
+
+
+                    <!-- CAMERA CORNERS -->
+
+                    <div class="camera-corner corner-tl"></div>
+                    <div class="camera-corner corner-tr"></div>
+                    <div class="camera-corner corner-bl"></div>
+                    <div class="camera-corner corner-br"></div>
+
+
                 </div>
 
 
+
+                <!-- FOOTER -->
+
                 <div class="dataset-camera-footer">
+
 
                     <span id="datasetHandCount">
                         Hands: 0
                     </span>
 
+
                     <span>
                         🔵 21 Hand Landmarks
                     </span>
 
+
                 </div>
+
 
             </div>
 
 
-            <!-- CAPTURE PANEL -->
+
+            <!-- =================================================
+                 DATA COLLECTION CARD
+            ================================================== -->
 
             <div class="dataset-card">
 
+
+                <!-- HEADER -->
+
                 <div class="dataset-card-header">
 
-                    <strong>
-                        DATA COLLECTION
-                    </strong>
+                    <div class="dataset-header-title">
 
-                    <span id="captureStatus">
+                        <span class="panel-icon purple-icon">
+                            🧠
+                        </span>
+
+                        <div>
+
+                            <strong>
+                                DATA COLLECTION
+                            </strong>
+
+                            <small>
+                                Build training samples
+                            </small>
+
+                        </div>
+
+                    </div>
+
+
+                    <span
+                        id="captureStatus"
+                        class="capture-status"
+                    >
                         Ready
                     </span>
 
                 </div>
 
 
+
+                <!-- SELECTED GESTURE -->
+
                 <div class="selected-gesture">
+
 
                     <span>
                         SELECTED GESTURE
                     </span>
 
+
                     <strong id="selectedGesture">
                         A
                     </strong>
+
 
                     <small id="selectedLanguage">
                         Indian Sign Language
                     </small>
 
+
                 </div>
+
 
 
                 <!-- PROGRESS -->
 
                 <div class="capture-progress-section">
 
+
                     <div class="capture-progress-header">
 
                         <span>
                             CAPTURE PROGRESS
                         </span>
+
 
                         <strong>
 
@@ -340,72 +502,106 @@
 
                     <div class="capture-progress">
 
-                        <div id="captureProgressBar"></div>
+                        <div
+                            id="captureProgressBar"
+                        ></div>
 
                     </div>
+
 
                 </div>
 
 
-                <!-- CAMERA BUTTON -->
+
+                <!-- START CAMERA -->
 
                 <button
                     id="startDatasetBtn"
-                    class="dataset-start-btn">
+                    class="dataset-start-btn"
+                    type="button"
+                >
 
                     📷 Start Camera
 
                 </button>
 
 
-                <!-- CAPTURE BUTTON -->
+
+                <!-- AUTO CAPTURE -->
 
                 <button
                     id="captureDatasetBtn"
                     class="dataset-capture-btn"
-                    disabled>
+                    type="button"
+                    disabled
+                >
 
                     ● Start Auto Capture
 
                 </button>
 
 
-                <!-- STOP BUTTON -->
+
+                <!-- STOP -->
 
                 <button
                     id="stopCaptureBtn"
                     class="dataset-stop-btn"
-                    disabled>
+                    type="button"
+                    disabled
+                >
 
                     ■ Stop Capture
 
                 </button>
 
 
-                <!-- INFO -->
+
+                <!-- INFORMATION -->
 
                 <div class="capture-note">
 
-                    <strong>
-                        💡 How it works
-                    </strong>
+
+                    <div class="capture-note-title">
+
+                        <span>
+                            💡
+                        </span>
+
+                        <strong>
+                            How it works
+                        </strong>
+
+                    </div>
+
 
                     <p>
+
                         Select ISL or ASL, choose a gesture,
                         start the camera and automatically
                         capture hand landmark samples.
+
                     </p>
+
 
                 </div>
 
+
             </div>
+
 
         </section>
 
 
-        <!-- ================= DATASET INFORMATION ================= -->
+
+        <!-- =================================================
+             DATASET INFORMATION
+        ================================================== -->
 
         <section class="dataset-info">
+
+
+            <!-- ISL -->
 
             <div class="dataset-info-card">
 
@@ -424,6 +620,9 @@
             </div>
 
 
+
+            <!-- ASL -->
+
             <div class="dataset-info-card">
 
                 <span>
@@ -440,6 +639,9 @@
 
             </div>
 
+
+
+            <!-- LANDMARKS -->
 
             <div class="dataset-info-card">
 
@@ -458,6 +660,9 @@
             </div>
 
 
+
+            <!-- ML -->
+
             <div class="dataset-info-card">
 
                 <span>
@@ -474,13 +679,21 @@
 
             </div>
 
+
         </section>
+
 
     </main>
 
 
+
+    <!-- =====================================================
+         DATASET JAVASCRIPT
+    ====================================================== -->
+
     <script src="js/dataset.js"></script>
 
+<script src="js/ui-effects.js"></script>
 </body>
 
 </html>

@@ -1,21 +1,49 @@
 /* =========================================================
    SIGN AI - REAL ML TRANSLATOR
-   Camera -> 8 Frames -> Flask -> SentenceModel -> T5
+
+   Camera
+      ↓
+   MediaPipe Hand Detection
+      ↓
+   8 Frames
+      ↓
+   Flask ML Backend
+      ↓
+   Prediction + Confidence
+      ↓
+   Text / Voice
+========================================================= */
+
+
+/* =========================================================
+   CONFIG
 ========================================================= */
 
 const ML_API_URL =
     "http://127.0.0.1:5000/api/predict";
 
 const REQUIRED_FRAMES = 8;
+
 const FRAME_INTERVAL = 120;
 
+
+/* =========================================================
+   STATE
+========================================================= */
+
 let latestLandmarks = null;
+
 let frameBuffer = [];
+
 let captureTimer = null;
+
 let isPredicting = false;
 
 let lastPrediction = "";
+
 let lastConfidence = null;
+
+let predictionRequestId = 0;
 
 
 /* =========================================================
@@ -56,7 +84,7 @@ const translationMode =
 
 
 /* =========================================================
-   CHECK REAL CAMERA STATUS
+   CAMERA CHECK
 ========================================================= */
 
 function isCameraActuallyRunning() {
@@ -65,73 +93,122 @@ function isCameraActuallyRunning() {
         return false;
     }
 
+
+    if (
+        mlVideo.readyState < 2 ||
+        mlVideo.videoWidth === 0 ||
+        mlVideo.videoHeight === 0
+    ) {
+
+        return false;
+
+    }
+
+
     const stream =
         mlVideo.srcObject;
+
 
     if (!stream) {
         return false;
     }
 
-    const videoTracks =
-        stream.getVideoTracks();
 
-    if (!videoTracks.length) {
-        return false;
+    if (
+        typeof stream.getVideoTracks !==
+        "function"
+    ) {
+
+        return true;
+
     }
 
-    return videoTracks.some(
-        track =>
-            track.readyState === "live" &&
-            track.enabled !== false
+
+    const tracks =
+        stream.getVideoTracks();
+
+
+    if (
+        !tracks ||
+        tracks.length === 0
+    ) {
+
+        return false;
+
+    }
+
+
+    return tracks.some(
+        function (track) {
+
+            return (
+                track.readyState === "live" &&
+                track.enabled !== false
+            );
+
+        }
     );
+
 }
 
 
 /* =========================================================
-   STATUS
+   PREDICTION MESSAGE
 ========================================================= */
 
 function setPredictionHint(message) {
 
     if (predictionHint) {
+
         predictionHint.textContent =
             message;
+
     }
 
 }
 
 
 /* =========================================================
-   RECEIVE HAND LANDMARKS
+   RECEIVE LANDMARKS FROM camera.js
 ========================================================= */
 
 window.processHandLandmarks =
     function (landmarks) {
-
-        if (!isCameraActuallyRunning()) {
-
-            latestLandmarks = null;
-
-            return;
-        }
-
 
         latestLandmarks =
             landmarks;
 
 
         if (
-            Array.isArray(landmarks) &&
-            landmarks.length === 21
+            !Array.isArray(landmarks) ||
+            landmarks.length !== 21
         ) {
 
-            if (!isPredicting) {
+            return;
 
-                setPredictionHint(
-                    "Hand detected — collecting sign frames..."
-                );
+        }
 
-            }
+
+        if (!isPredicting) {
+
+            setPredictionHint(
+                "Hand detected — collecting sign frames..."
+            );
+
+        }
+
+
+        /*
+         * Automatically start collecting
+         * when MediaPipe detects a valid hand.
+         */
+
+        if (
+            !captureTimer &&
+            !isPredicting
+        ) {
+
+            startFrameCollection();
 
         }
 
@@ -139,42 +216,46 @@ window.processHandLandmarks =
 
 
 /* =========================================================
-   CAPTURE FRAME
+   CAPTURE CURRENT VIDEO FRAME
 ========================================================= */
 
 function captureCurrentFrame() {
 
-    if (!isCameraActuallyRunning()) {
-
-        console.log(
-            "Camera is OFF — frame capture stopped."
-        );
-
+    if (!mlVideo) {
         return null;
     }
 
 
     if (
-        mlVideo.videoWidth <= 0 ||
-        mlVideo.videoHeight <= 0
+        mlVideo.readyState < 2 ||
+        !mlVideo.videoWidth ||
+        !mlVideo.videoHeight
     ) {
 
         return null;
+
     }
 
 
     const canvas =
-        document.createElement("canvas");
+        document.createElement(
+            "canvas"
+        );
+
 
     canvas.width =
         mlVideo.videoWidth;
+
 
     canvas.height =
         mlVideo.videoHeight;
 
 
     const context =
-        canvas.getContext("2d");
+        canvas.getContext(
+            "2d"
+        );
+
 
     if (!context) {
         return null;
@@ -199,40 +280,43 @@ function captureCurrentFrame() {
 
 
 /* =========================================================
-   START COLLECTION
+   START FRAME COLLECTION
 ========================================================= */
 
 function startFrameCollection() {
 
-    if (!isCameraActuallyRunning()) {
-
-        console.log(
-            "Camera OFF — ML collection not started."
-        );
-
-        setPredictionHint(
-            "Camera is off."
-        );
+    if (
+        captureTimer ||
+        isPredicting
+    ) {
 
         return;
+
     }
 
 
-    if (captureTimer || isPredicting) {
+    if (
+        !mlVideo ||
+        mlVideo.readyState < 2 ||
+        !mlVideo.videoWidth ||
+        !mlVideo.videoHeight
+    ) {
+
         return;
+
     }
 
 
     frameBuffer = [];
 
 
-    console.log(
-        "Starting 8-frame collection..."
+    setPredictionHint(
+        `Collecting sign frames... 0/${REQUIRED_FRAMES}`
     );
 
 
-    setPredictionHint(
-        "Show a sign — collecting 8 frames..."
+    console.log(
+        "Starting ML frame collection..."
     );
 
 
@@ -251,8 +335,18 @@ function startFrameCollection() {
 
 function collectFrame() {
 
-    /* IMPORTANT: camera check */
-    if (!isCameraActuallyRunning()) {
+    if (isPredicting) {
+        return;
+    }
+
+
+    /*
+     * Camera must still be running.
+     */
+
+    if (
+        !isCameraActuallyRunning()
+    ) {
 
         stopFrameCollection();
 
@@ -260,34 +354,30 @@ function collectFrame() {
 
         latestLandmarks = null;
 
-        console.log(
-            "Camera OFF — stopped frame collection."
-        );
 
         setPredictionHint(
             "Camera is off."
         );
 
-        return;
-    }
 
-
-    if (isPredicting) {
         return;
+
     }
 
 
     /*
-     * Do not send random frames.
-     * A hand must actually be detected.
+     * Require a valid hand.
      */
 
     if (
-        !Array.isArray(latestLandmarks) ||
+        !Array.isArray(
+            latestLandmarks
+        ) ||
         latestLandmarks.length !== 21
     ) {
 
         return;
+
     }
 
 
@@ -305,18 +395,22 @@ function collectFrame() {
     );
 
 
+    const currentCount =
+        frameBuffer.length;
+
+
     console.log(
-        `Captured frame: ${frameBuffer.length}/${REQUIRED_FRAMES}`
+        `Captured frame ${currentCount}/${REQUIRED_FRAMES}`
     );
 
 
     setPredictionHint(
-        `Collecting sign frames... ${frameBuffer.length}/${REQUIRED_FRAMES}`
+        `Collecting sign frames... ${currentCount}/${REQUIRED_FRAMES}`
     );
 
 
     if (
-        frameBuffer.length >=
+        currentCount >=
         REQUIRED_FRAMES
     ) {
 
@@ -343,7 +437,7 @@ function collectFrame() {
 
 
 /* =========================================================
-   STOP COLLECTION
+   STOP FRAME COLLECTION
 ========================================================= */
 
 function stopFrameCollection() {
@@ -355,29 +449,25 @@ function stopFrameCollection() {
         );
 
         captureTimer = null;
+
     }
 
 }
 
 
 /* =========================================================
-   PREDICT
+   SEND FRAMES TO BACKEND
 ========================================================= */
 
 async function predictFrames(frames) {
 
-    /*
-     * Camera may have been switched off
-     * while the request was being prepared.
-     */
-
-    if (!isCameraActuallyRunning()) {
-
-        console.log(
-            "Camera OFF — prediction cancelled."
-        );
+    if (
+        !Array.isArray(frames) ||
+        frames.length !== REQUIRED_FRAMES
+    ) {
 
         return;
+
     }
 
 
@@ -386,30 +476,15 @@ async function predictFrames(frames) {
     }
 
 
-    if (
-        !Array.isArray(frames) ||
-        frames.length !== REQUIRED_FRAMES
-    ) {
-
-        console.error(
-            "Invalid frame count:",
-            frames.length
-        );
-
-        return;
-    }
-
-
     isPredicting = true;
 
 
+    const requestId =
+        ++predictionRequestId;
+
+
     setPredictionHint(
-        "AI is processing the sign..."
-    );
-
-
-    console.log(
-        "Sending 8 frames to ML backend..."
+        "🧠 AI is processing the sign..."
     );
 
 
@@ -427,9 +502,10 @@ async function predictFrames(frames) {
                             "application/json"
                     },
 
-                    body: JSON.stringify({
-                        frames: frames
-                    })
+                    body:
+                        JSON.stringify({
+                            frames: frames
+                        })
 
                 }
             );
@@ -437,12 +513,6 @@ async function predictFrames(frames) {
 
         const data =
             await response.json();
-
-
-        console.log(
-            "ML Backend Response:",
-            data
-        );
 
 
         if (!response.ok) {
@@ -455,7 +525,9 @@ async function predictFrames(frames) {
         }
 
 
-        if (!data.success) {
+        if (
+            data.success === false
+        ) {
 
             throw new Error(
                 data.message ||
@@ -465,53 +537,58 @@ async function predictFrames(frames) {
         }
 
 
-        const prediction =
+        const predicted =
             String(
                 data.prediction ||
+                data.label ||
+                data.result ||
                 ""
             ).trim();
 
 
-        if (!prediction) {
+        if (!predicted) {
 
-            setPredictionHint(
-                "No prediction generated."
+            throw new Error(
+                "Backend returned no prediction."
             );
 
-            return;
         }
 
 
         /*
-         * If camera was switched off
-         * during model processing,
-         * don't update UI with stale result.
+         * Ignore an old response.
          */
 
-        if (!isCameraActuallyRunning()) {
-
-            console.log(
-                "Camera OFF — ignoring stale prediction."
-            );
+        if (
+            requestId !==
+            predictionRequestId
+        ) {
 
             return;
+
         }
 
 
         updatePrediction(
-            prediction,
+            predicted,
             data.confidence
         );
 
 
-        console.log(
-            "FINAL PREDICTION:",
-            prediction
+        setPredictionHint(
+            "✓ Prediction complete — show the next sign."
         );
 
 
-        setPredictionHint(
-            "Prediction complete — show next sign."
+        console.log(
+            "ML Prediction:",
+            predicted
+        );
+
+
+        console.log(
+            "Confidence:",
+            data.confidence
         );
 
 
@@ -523,50 +600,42 @@ async function predictFrames(frames) {
         );
 
 
-        /*
-         * Don't show an error if camera
-         * was intentionally switched off.
-         */
+        setPredictionHint(
+            "ML prediction failed: " +
+            error.message
+        );
 
-        if (isCameraActuallyRunning()) {
-
-            setPredictionHint(
-                "ML prediction failed: " +
-                error.message
-            );
-
-        }
 
     } finally {
 
         isPredicting = false;
 
+        latestLandmarks = null;
+
 
         /*
-         * VERY IMPORTANT:
-         * Only restart collection if
-         * camera is ACTUALLY LIVE.
+         * Wait a little before allowing
+         * the next automatic collection.
          */
 
-        if (isCameraActuallyRunning()) {
+        setTimeout(
+            function () {
 
-            setTimeout(
-                function () {
+                if (
+                    isCameraActuallyRunning() &&
+                    !isPredicting &&
+                    !captureTimer
+                ) {
 
-                    if (
-                        isCameraActuallyRunning() &&
-                        !isPredicting
-                    ) {
+                    setPredictionHint(
+                        "Show the next sign..."
+                    );
 
-                        startFrameCollection();
+                }
 
-                    }
-
-                },
-                500
-            );
-
-        }
+            },
+            700
+        );
 
     }
 
@@ -574,7 +643,7 @@ async function predictFrames(frames) {
 
 
 /* =========================================================
-   UPDATE UI
+   UPDATE PREDICTION UI
 ========================================================= */
 
 function updatePrediction(
@@ -585,9 +654,14 @@ function updatePrediction(
     lastPrediction =
         sign;
 
+
     lastConfidence =
         confidence;
 
+
+    /* -----------------------------------------------------
+       PREDICTION
+    ----------------------------------------------------- */
 
     if (predictionElement) {
 
@@ -597,52 +671,122 @@ function updatePrediction(
     }
 
 
+    /* -----------------------------------------------------
+       CONFIDENCE
+    ----------------------------------------------------- */
+
+    let percent = null;
+
+
     if (
-        confidence === null ||
-        confidence === undefined
+        confidence !== null &&
+        confidence !== undefined &&
+        confidence !== ""
     ) {
 
-        if (confidenceValue) {
-
-            confidenceValue.textContent =
-                "—";
-
-        }
-
-
-        if (confidenceProgress) {
-
-            confidenceProgress.style.width =
-                "0%";
-
-        }
-
-    } else {
-
-        const numericConfidence =
+        let numeric =
             Number(confidence);
 
 
-        if (!Number.isNaN(numericConfidence)) {
+        if (!Number.isNaN(numeric)) {
 
-            const percent =
-                Math.round(
-                    numericConfidence * 100
-                );
-
-
-            if (confidenceValue) {
-
-                confidenceValue.textContent =
-                    `${percent}%`;
-
+            if (numeric <= 1) {
+                numeric *= 100;
             }
 
 
-            if (confidenceProgress) {
+            numeric =
+                Math.max(
+                    0,
+                    Math.min(
+                        100,
+                        numeric
+                    )
+                );
 
-                confidenceProgress.style.width =
-                    `${percent}%`;
+
+            percent =
+                Math.round(
+                    numeric
+                );
+
+        }
+
+    }
+
+
+    if (confidenceValue) {
+
+        confidenceValue.textContent =
+            percent === null
+                ? "—"
+                : `${percent}%`;
+
+    }
+
+
+    if (confidenceProgress) {
+
+        confidenceProgress.style.width =
+            percent === null
+                ? "0%"
+                : `${percent}%`;
+
+    }
+
+
+    /* -----------------------------------------------------
+       TEXT OUTPUT
+    ----------------------------------------------------- */
+
+    if (textOutput) {
+
+        /*
+         * If the text area already contains
+         * previous translated text, append the
+         * new sign instead of destroying it.
+         */
+
+        const current =
+            textOutput.textContent.trim();
+
+
+        const emptyMessages = [
+
+            "—",
+
+            "Your translated text will appear here.",
+
+            "Start camera to begin translation."
+
+        ];
+
+
+        if (
+            !current ||
+            emptyMessages.includes(current)
+        ) {
+
+            textOutput.textContent =
+                sign;
+
+        } else {
+
+            /*
+             * Avoid duplicate consecutive signs.
+             */
+
+            const words =
+                current.split(/\s+/);
+
+
+            if (
+                words[words.length - 1] !==
+                sign
+            ) {
+
+                textOutput.textContent =
+                    `${current} ${sign}`;
 
             }
 
@@ -651,13 +795,9 @@ function updatePrediction(
     }
 
 
-    if (textOutput) {
-
-        textOutput.textContent =
-            sign;
-
-    }
-
+    /* -----------------------------------------------------
+       VOICE
+    ----------------------------------------------------- */
 
     if (
         translationMode &&
@@ -684,7 +824,9 @@ function speakPrediction(text) {
         !text ||
         !("speechSynthesis" in window)
     ) {
+
         return;
+
     }
 
 
@@ -699,6 +841,7 @@ function speakPrediction(text) {
 
     speech.lang =
         "en-IN";
+
 
     speech.rate =
         0.9;
@@ -728,6 +871,7 @@ if (speakBtn) {
                 );
 
                 return;
+
             }
 
 
@@ -750,7 +894,7 @@ if (speakBtn) {
 
 
 /* =========================================================
-   LANGUAGE
+   LANGUAGE CHANGE
 ========================================================= */
 
 if (signLanguage) {
@@ -763,14 +907,8 @@ if (signLanguage) {
                 this.value;
 
 
-            console.log(
-                "Selected language:",
-                language
-            );
-
-
             setPredictionHint(
-                `${language} selected — show a sign to the camera`
+                `${language} selected — show a sign to the camera.`
             );
 
         }
@@ -789,10 +927,35 @@ if (translationMode) {
         "change",
         function () {
 
-            console.log(
-                "Translation mode:",
-                this.value
-            );
+            if (
+                this.value ===
+                "sign-voice"
+            ) {
+
+                setPredictionHint(
+                    "🔊 Sign → Voice mode active."
+                );
+
+            }
+
+            else if (
+                this.value ===
+                "sign-text"
+            ) {
+
+                setPredictionHint(
+                    "📝 Sign → Text mode active."
+                );
+
+            }
+
+            else {
+
+                setPredictionHint(
+                    "Text → Sign mode selected."
+                );
+
+            }
 
         }
     );
@@ -813,53 +976,86 @@ function initializeMLCapture() {
         );
 
         return;
+
     }
 
 
-    console.log(
-        "SIGN AI ML capture initializing..."
+    setPredictionHint(
+        "Camera ready — show a sign."
     );
 
 
-    /*
-     * Wait for REAL camera stream,
-     * not just video dimensions.
-     */
-
-    const waitForCamera =
-        setInterval(
-            function () {
-
-                if (
-                    isCameraActuallyRunning() &&
-                    mlVideo.videoWidth > 0 &&
-                    mlVideo.videoHeight > 0
-                ) {
-
-                    clearInterval(
-                        waitForCamera
-                    );
-
-
-                    console.log(
-                        "SIGN AI ML capture ready."
-                    );
-
-
-                    setPredictionHint(
-                        "Camera ready — show a sign."
-                    );
-
-
-                    startFrameCollection();
-
-                }
-
-            },
-            500
-        );
+    console.log(
+        "✓ SIGN AI ML translator initialized"
+    );
 
 }
+
+
+/* =========================================================
+   CLEANUP
+========================================================= */
+
+function cleanupMLCapture() {
+
+    predictionRequestId++;
+
+
+    stopFrameCollection();
+
+
+    frameBuffer = [];
+
+
+    latestLandmarks = null;
+
+
+    isPredicting = false;
+
+
+    setPredictionHint(
+        "Camera is off."
+    );
+
+}
+
+
+/* =========================================================
+   GLOBAL STOP FUNCTION
+========================================================= */
+
+window.stopSignAIMLCapture =
+    function () {
+
+        cleanupMLCapture();
+
+    };
+
+
+/* =========================================================
+   CAMERA STOP CALLBACK
+========================================================= */
+
+window.onSignAICameraStopped =
+    function () {
+
+        cleanupMLCapture();
+
+    };
+
+
+/* =========================================================
+   PAGE EXIT
+========================================================= */
+
+window.addEventListener(
+    "beforeunload",
+    function () {
+
+        cleanupMLCapture();
+
+    }
+);
 
 
 /* =========================================================
@@ -890,16 +1086,49 @@ if (confidenceProgress) {
 }
 
 
+if (predictionHint) {
+
+    predictionHint.textContent =
+        "Camera ready — show a sign.";
+
+}
+
+
+/* =========================================================
+   PAGE LOAD
+========================================================= */
+
 window.addEventListener(
     "load",
     function () {
 
-        console.log(
-            "Sign AI Translator loaded."
-        );
-
-
         initializeMLCapture();
 
     }
+);
+
+
+/* =========================================================
+   READY
+========================================================= */
+
+console.log(
+    "========================================"
+);
+
+console.log(
+    "SIGN AI TRANSLATOR READY"
+);
+
+console.log(
+    "8 FRAME ML PIPELINE READY"
+);
+
+console.log(
+    "API:",
+    ML_API_URL
+);
+
+console.log(
+    "========================================"
 );

@@ -1,77 +1,123 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>SignAI | Translator</title>
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
 
-    <link rel="stylesheet" href="css/style.css">
+    <title>SignAI | AI Sign Language Translator</title>
 
-    <!-- MediaPipe -->
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"
-        crossorigin="anonymous"></script>
+    <link
+        rel="stylesheet"
+        href="css/style.css"
+    >
 
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js"
-        crossorigin="anonymous"></script>
+    <!-- ================= MEDIAPIPE ================= -->
 
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"
-        crossorigin="anonymous"></script>
+    <script
+        src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"
+        crossorigin="anonymous">
+    </script>
 
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"
-        crossorigin="anonymous"></script>
+    <script
+        src="https://cdn.jsdelivr.net/npm/@mediapipe/holistic/holistic.js"
+        crossorigin="anonymous">
+    </script>
+
 </head>
+
 
 <body>
 
-    <!-- ================= NAVBAR ================= -->
+
+    <!-- =====================================================
+         NAVBAR
+    ====================================================== -->
 
     <header class="navbar">
 
         <div class="logo">
-            <div class="logo-icon">🖐</div>
 
-            <div>
-                <span class="logo-main">Sign</span>
-                <span class="logo-ai">AI</span>
-
-                <small>Sign Language Intelligence</small>
+            <div class="logo-icon">
+                🖐
             </div>
+
+            <div class="logo-text">
+
+                <div>
+
+                    <span class="logo-main">
+                        Sign
+                    </span>
+
+                    <span class="logo-ai">
+                        AI
+                    </span>
+
+                </div>
+
+                <small>
+                    Sign Language Intelligence
+                </small>
+
+            </div>
+
         </div>
+
 
         <nav class="nav-links">
 
-            <a href="index.html">Home</a>
+            <a href="index.html">
+                Home
+            </a>
 
-            <a href="translator.html" class="active">
+            <a
+                href="translator.html"
+                class="active"
+            >
                 Translator
             </a>
 
             <a href="learning.html">
-                Learn
+                Learning
             </a>
 
             <a href="practice.html">
                 Practice
             </a>
 
-            <a href="#">
+            <a href="ai-teacher.html">
                 AI Teacher
             </a>
 
-            <a href="#">
+            <a href="about.html">
                 About
             </a>
 
         </nav>
 
+
         <div class="nav-actions">
 
-            <button class="language-btn" id="languageSelector">
+            <button
+                class="language-btn"
+                id="languageSelector"
+                type="button"
+            >
                 🇮🇳 ISL <span>⌄</span>
             </button>
 
-            <button class="login-btn">
+
+            <button
+                class="login-btn"
+                id="loginBtn"
+                type="button"
+            >
                 Login
             </button>
 
@@ -80,45 +126,42 @@
     </header>
 
 
-    <!-- ================= TRANSLATOR ================= -->
+
+    <!-- =====================================================
+         TRANSLATOR PAGE
+    ====================================================== -->
 
     <main class="translator-page">
 
-        <div class="translator-heading">
 
-            <span class="section-tag">
-                REAL-TIME AI TRANSLATOR
-            </span>
-
-            <h1>
-                Sign Language
-                <span>Translator</span>
-            </h1>
-
-            <p>
-                Show your hand gesture to the camera and let our
-                AI recognize the sign in real time.
-            </p>
-
-        </div>
+        <!-- =================================================
+             PAGE INTRO
+        ================================================== -->
 
 
-        <!-- ================= CONTROL BAR ================= -->
 
-        <div class="translator-controls">
+
+        <!-- =================================================
+             CONTROL BAR
+        ================================================== -->
+
+        <section class="translator-controls">
+
 
             <div class="control-group">
 
-                <label>Sign Language</label>
+                <label for="signLanguage">
+                    LANGUAGE
+                </label>
 
                 <select id="signLanguage">
 
                     <option value="ISL">
-                        🇮🇳 Indian Sign Language (ISL)
+                        🇮🇳 Indian Sign Language
                     </option>
 
                     <option value="ASL">
-                        🇺🇸 American Sign Language (ASL)
+                        🇺🇸 American Sign Language
                     </option>
 
                 </select>
@@ -128,12 +171,14 @@
 
             <div class="control-group">
 
-                <label>Translation Mode</label>
+                <label for="translationMode">
+                    MODE
+                </label>
 
                 <select id="translationMode">
 
                     <option value="sign-text">
-                        🖐️ Sign → Text
+                        🖐 Sign → Text
                     </option>
 
                     <option value="sign-voice">
@@ -145,101 +190,155 @@
             </div>
 
 
-            <button class="camera-start-btn" id="startCameraBtn">
-
+            <button
+                class="camera-start-btn"
+                id="startCameraBtn"
+                type="button"
+            >
                 <span>📷</span>
-
                 Start Camera
-
             </button>
 
-        </div>
+
+            <button
+                class="camera-start-btn secondary-control"
+                id="clearResultBtn"
+                type="button"
+            >
+                ↻ Reset
+            </button>
+
+        </section>
 
 
-        <!-- ================= CAMERA AREA ================= -->
+
+        <!-- =================================================
+             MAIN TRANSLATOR DASHBOARD
+        ================================================== -->
 
         <section class="translator-workspace">
 
 
-            <!-- CAMERA -->
+            <!-- =================================================
+                 CAMERA PANEL
+            ================================================== -->
 
             <div class="camera-panel">
 
+
                 <div class="panel-header">
 
-                    <div>
+                    <div class="panel-title">
 
-                        <span class="live-dot"></span>
+                        <span class="panel-icon blue-icon">
+                            ✦
+                        </span>
 
-                        <strong>
-                            CAMERA
-                        </strong>
+                        <div>
+
+                            <strong>
+                                LIVE CAMERA
+                            </strong>
+
+                            <small>
+                                Gesture detection
+                            </small>
+
+                        </div>
 
                     </div>
 
-                    <span id="cameraStatus">
+
+                    <span
+                        id="cameraStatus"
+                        class="panel-status"
+                    >
                         Camera Off
                     </span>
 
                 </div>
 
 
-                <div class="camera-container">
 
-                    <!-- Actual video -->
+                <!-- CAMERA -->
+
+                <div class="camera-container">
 
                     <video
                         id="inputVideo"
                         class="input-video"
                         autoplay
                         playsinline
-                        muted>
-                    </video>
+                        muted
+                    ></video>
 
-
-                    <!-- Blue hand overlay -->
 
                     <canvas
                         id="outputCanvas"
-                        class="output-canvas">
-                    </canvas>
+                        class="output-canvas"
+                    ></canvas>
 
 
-                    <!-- Camera placeholder -->
+                    <!-- CAMERA PLACEHOLDER -->
 
                     <div
                         id="cameraPlaceholder"
-                        class="camera-placeholder">
+                        class="camera-placeholder"
+                    >
 
-                        <div class="placeholder-icon">
-                            📷
+                        <div class="camera-orb">
+
+                            <div class="camera-orb-inner">
+                                📷
+                            </div>
+
                         </div>
 
+
                         <h3>
-                            Camera is ready
+                            Ready when you are
                         </h3>
 
+
                         <p>
-                            Click "Start Camera" to begin
-                            hand detection.
+                            Start the camera and place your
+                            hand clearly inside the frame.
                         </p>
+
+
+                        <span class="camera-tip">
+                            SignAI will detect your gesture automatically
+                        </span>
 
                     </div>
 
 
-                    <!-- Detection badge -->
+                    <!-- AI STATUS -->
 
                     <div
                         id="detectionBadge"
-                        class="detection-badge hidden">
+                        class="detection-badge hidden"
+                    >
 
                         <span></span>
 
-                        Hand Detected
+                        AI Vision Active
 
                     </div>
 
+
+                    <!-- CAMERA CORNERS -->
+
+                    <div class="camera-corner corner-tl"></div>
+
+                    <div class="camera-corner corner-tr"></div>
+
+                    <div class="camera-corner corner-bl"></div>
+
+                    <div class="camera-corner corner-br"></div>
+
                 </div>
+
 
 
                 <!-- CAMERA FOOTER -->
@@ -248,15 +347,19 @@
 
                     <div class="camera-info">
 
-                        <span>
-                            ●
-                        </span>
+                        <span class="info-dot"></span>
 
-                        Hand-only detection
+                        <span>
+                            Hand tracking
+                        </span>
 
                     </div>
 
-                    <div id="handCount">
+
+                    <div
+                        id="handCount"
+                        class="hand-count"
+                    >
                         Hands: 0
                     </div>
 
@@ -265,32 +368,49 @@
             </div>
 
 
-            <!-- ================= RESULT ================= -->
+
+            <!-- =================================================
+                 RESULT PANEL
+            ================================================== -->
 
             <div class="result-panel">
 
+
                 <div class="panel-header">
 
-                    <div>
+                    <div class="panel-title">
 
-                        <span class="result-icon">
+                        <span class="panel-icon purple-icon">
                             ✨
                         </span>
 
-                        <strong>
-                            AI RESULT
-                        </strong>
+                        <div>
+
+                            <strong>
+                                TRANSLATION RESULT
+                            </strong>
+
+                            <small>
+                                Recognition output
+                            </small>
+
+                        </div>
 
                     </div>
 
-                    <span class="ai-status">
-                        AI Ready
+
+                    <span
+                        class="ai-status"
+                        id="aiStatus"
+                    >
+                        ● AI Ready
                     </span>
 
                 </div>
 
 
-                <!-- Prediction -->
+
+                <!-- DETECTED SIGN -->
 
                 <div class="prediction-area">
 
@@ -298,31 +418,31 @@
                         DETECTED SIGN
                     </span>
 
+
                     <div
                         id="prediction"
-                        class="prediction">
-
+                        class="prediction"
+                    >
                         —
-
                     </div>
 
+
                     <p id="predictionHint">
-
-                        Show a sign to the camera
-
+                        Show a sign to the camera to begin.
                     </p>
 
                 </div>
 
 
-                <!-- Confidence -->
+
+                <!-- CONFIDENCE -->
 
                 <div class="confidence-section">
 
                     <div class="confidence-header">
 
                         <span>
-                            Confidence
+                            Recognition confidence
                         </span>
 
                         <strong id="confidenceValue">
@@ -331,168 +451,244 @@
 
                     </div>
 
+
                     <div class="confidence-bar">
 
                         <div
                             id="confidenceProgress"
-                            class="confidence-progress">
-                        </div>
+                            class="confidence-progress"
+                        ></div>
 
                     </div>
 
                 </div>
 
 
-                <!-- Translation -->
+
+                <!-- TEXT OUTPUT -->
 
                 <div class="translation-result">
 
-                    <span>
-                        TEXT OUTPUT
-                    </span>
+                    <div class="output-label">
+
+                        <span>
+                            TEXT OUTPUT
+                        </span>
+
+                        <span class="output-live">
+                            LIVE
+                        </span>
+
+                    </div>
+
 
                     <div
                         id="textOutput"
-                        class="text-output">
-
+                        class="text-output"
+                    >
                         Your translated text
                         will appear here.
-
                     </div>
 
                 </div>
 
 
-                <!-- Voice -->
 
-                <button
-                    id="speakBtn"
-                    class="speak-btn">
+                <!-- ACTIONS -->
 
-                    🔊
-                    Speak Result
+                <div class="result-actions">
 
-                </button>
+                    <button
+                        id="speakBtn"
+                        class="speak-btn"
+                        type="button"
+                    >
+                        🔊 Speak Result
+                    </button>
+
+
+                    <button
+                        id="clearResultBtn2"
+                        class="speak-btn clear-action"
+                        type="button"
+                    >
+                        ↻ Clear
+                    </button>
+
+                </div>
+
+
+
+                <!-- RESULT FOOTER -->
+
+                <div class="result-footer">
+
+                    <span>
+                        🧠 ML Recognition
+                    </span>
+
+                    <span>
+                        ● Connected
+                    </span>
+
+                </div>
 
             </div>
 
         </section>
 
 
-        <!-- ================= QUICK MODES ================= -->
+
+        <!-- =================================================
+             COMMUNICATION MODES
+        ================================================== -->
 
         <section class="quick-modes">
 
+
             <div class="quick-heading">
 
-                <span class="section-tag">
-                    OTHER OPTIONS
-                </span>
+                <div>
 
-                <h2>
-                    Choose How You Want
-                    <span>To Communicate</span>
-                </h2>
+                    <span class="mini-label">
+                        COMMUNICATION MODES
+                    </span>
+
+                    <h2>
+                        Choose your
+                        <span>way to communicate</span>
+                    </h2>
+
+                </div>
 
             </div>
+
 
 
             <div class="quick-grid">
 
 
-                <a
-                    href="translator.html"
-                    class="quick-card active">
+                <!-- SIGN → TEXT -->
 
-                    <div class="quick-icon">
-                        🖐️
+                <div
+                    class="quick-card active"
+                    id="signTextCard"
+                    role="button"
+                    tabindex="0"
+                >
+
+                    <div class="quick-icon blue-icon">
+                        🖐
                     </div>
 
-                    <div>
+
+                    <div class="quick-card-content">
 
                         <h3>
                             Sign → Text
                         </h3>
 
                         <p>
-                            Convert hand gestures
-                            into text.
+                            Convert recognized gestures
+                            into readable text.
                         </p>
 
                     </div>
 
-                    <span>
-                        →
+
+                    <span class="quick-arrow">
+                        ✓
                     </span>
 
-                </a>
+                </div>
 
+
+
+                <!-- SIGN → VOICE -->
 
                 <div
                     class="quick-card"
-                    id="voiceModeCard">
+                    id="voiceModeCard"
+                    role="button"
+                    tabindex="0"
+                >
 
-                    <div class="quick-icon purple-icon">
+                    <div class="quick-icon pink-icon">
                         🔊
                     </div>
 
-                    <div>
+
+                    <div class="quick-card-content">
 
                         <h3>
                             Sign → Voice
                         </h3>
 
                         <p>
-                            Speak recognized signs
+                            Speak the recognized sign
                             automatically.
                         </p>
 
                     </div>
 
-                    <span>
+
+                    <span class="quick-arrow">
                         →
                     </span>
 
                 </div>
 
 
+
+                <!-- TEXT → SIGN -->
+
                 <div
                     class="quick-card"
-                    id="textSignCard">
+                    id="textSignCard"
+                    role="button"
+                    tabindex="0"
+                >
 
                     <div class="quick-icon cyan-icon">
                         ✍️
                     </div>
 
-                    <div>
+
+                    <div class="quick-card-content">
 
                         <h3>
                             Text → Sign
                         </h3>
 
                         <p>
-                            Convert text into
-                            sign language.
+                            Enter text and find its
+                            corresponding sign.
                         </p>
 
                     </div>
 
-                    <span>
+
+                    <span class="quick-arrow">
                         →
                     </span>
 
                 </div>
 
 
+
+                <!-- LEARNING -->
+
                 <a
                     href="learning.html"
-                    class="quick-card">
+                    class="quick-card"
+                >
 
-                    <div class="quick-icon green-icon">
+                    <div class="quick-icon orange-icon">
                         📚
                     </div>
 
-                    <div>
+
+                    <div class="quick-card-content">
 
                         <h3>
                             Learn Signs
@@ -500,12 +696,13 @@
 
                         <p>
                             Practice signs with
-                            AI feedback.
+                            guided lessons.
                         </p>
 
                     </div>
 
-                    <span>
+
+                    <span class="quick-arrow">
                         →
                     </span>
 
@@ -515,31 +712,669 @@
 
         </section>
 
+
+
+        <!-- =================================================
+             TEXT → SIGN
+        ================================================== -->
+
+        <section
+            id="textSignArea"
+            class="text-sign-area"
+        >
+
+            <div class="text-sign-card">
+
+
+                <div class="text-sign-header">
+
+                    <div class="panel-title">
+
+                        <span class="panel-icon cyan-icon">
+                            ✍
+                        </span>
+
+                        <div>
+
+                            <strong>
+                                TEXT → SIGN
+                            </strong>
+
+                            <small>
+                                Learn the corresponding gesture
+                            </small>
+
+                        </div>
+
+                    </div>
+
+
+                    <span class="ai-status">
+                        Learning Mode
+                    </span>
+
+                </div>
+
+
+
+                <div class="text-sign-body">
+
+                    <label for="textToSignInput">
+                        ENTER A LETTER OR WORD
+                    </label>
+
+
+                    <div class="text-input-row">
+
+                        <input
+                            id="textToSignInput"
+                            type="text"
+                            placeholder="Try A, B, C or HELLO..."
+                            autocomplete="off"
+                        >
+
+
+                        <button
+                            id="textToSignBtn"
+                            class="find-sign-btn"
+                            type="button"
+                        >
+                            Find Sign →
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <div
+                    id="textToSignResult"
+                    class="text-sign-result"
+                >
+                    Enter a letter or word to view
+                    the available sign.
+                </div>
+
+            </div>
+
+        </section>
+
+
     </main>
 
 
-    <!-- ================= FOOTER ================= -->
 
-    <footer>
+    <!-- =====================================================
+         FOOTER
+    ====================================================== -->
 
-        <div class="footer-logo">
-            🖐️ <strong>SignAI</strong>
+    <footer class="site-footer">
+
+        <div class="footer-main">
+
+            <div class="footer-brand">
+
+                <div class="footer-logo">
+
+                    <span class="footer-hand">
+                        🖐
+                    </span>
+
+                    <span>
+                        Sign<span>AI</span>
+                    </span>
+
+                </div>
+
+
+                <p>
+                    Making sign language communication,
+                    learning and practice more accessible
+                    through intelligent technology.
+                </p>
+
+            </div>
+
+
+            <div class="footer-column">
+
+                <strong>
+                    EXPLORE
+                </strong>
+
+                <a href="index.html">
+                    Home
+                </a>
+
+                <a href="learning.html">
+                    Learning
+                </a>
+
+                <a href="practice.html">
+                    Practice
+                </a>
+
+            </div>
+
+
+            <div class="footer-column">
+
+                <strong>
+                    PLATFORM
+                </strong>
+
+                <a href="translator.html">
+                    Translator
+                </a>
+
+                <a href="ai-teacher.html">
+                    AI Teacher
+                </a>
+
+                <a href="about.html">
+                    About
+                </a>
+
+            </div>
+
         </div>
 
-        <p>
-            AI-powered Sign Language Translator & Learning Platform
-        </p>
 
-        <span>
-            © 2026 SignAI. Built with AI, ML & Computer Vision.
-        </span>
+        <div class="footer-bottom">
+
+            <span>
+                © 2026 SignAI
+            </span>
+
+            <span>
+                Built with AI, ML & Computer Vision
+            </span>
+
+        </div>
 
     </footer>
 
 
+
+    <!-- =====================================================
+         EXISTING JS — KEEP THESE
+    ====================================================== -->
+
     <script src="js/camera.js"></script>
+
     <script src="js/translator.js"></script>
+
     <script src="js/voice.js"></script>
 
+
+
+    <!-- =====================================================
+         TRANSLATOR UI LOGIC
+    ====================================================== -->
+
+    <script>
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            function () {
+
+                const modeSelect =
+                    document.getElementById(
+                        "translationMode"
+                    );
+
+                const signTextCard =
+                    document.getElementById(
+                        "signTextCard"
+                    );
+
+                const voiceModeCard =
+                    document.getElementById(
+                        "voiceModeCard"
+                    );
+
+                const textSignCard =
+                    document.getElementById(
+                        "textSignCard"
+                    );
+
+                const textSignArea =
+                    document.getElementById(
+                        "textSignArea"
+                    );
+
+                const textSignInput =
+                    document.getElementById(
+                        "textToSignInput"
+                    );
+
+                const textSignBtn =
+                    document.getElementById(
+                        "textToSignBtn"
+                    );
+
+                const textSignResult =
+                    document.getElementById(
+                        "textToSignResult"
+                    );
+
+                const clearBtn =
+                    document.getElementById(
+                        "clearResultBtn"
+                    );
+
+                const clearBtn2 =
+                    document.getElementById(
+                        "clearResultBtn2"
+                    );
+
+                const prediction =
+                    document.getElementById(
+                        "prediction"
+                    );
+
+                const confidence =
+                    document.getElementById(
+                        "confidenceValue"
+                    );
+
+                const confidenceProgress =
+                    document.getElementById(
+                        "confidenceProgress"
+                    );
+
+                const textOutput =
+                    document.getElementById(
+                        "textOutput"
+                    );
+
+                const predictionHint =
+                    document.getElementById(
+                        "predictionHint"
+                    );
+
+                const aiStatus =
+                    document.getElementById(
+                        "aiStatus"
+                    );
+
+
+                /* =================================================
+                   MODE
+                ================================================== */
+
+                function setMode(mode) {
+
+                    if (!modeSelect) {
+                        return;
+                    }
+
+                    modeSelect.value = mode;
+
+
+                    signTextCard?.classList.remove(
+                        "active"
+                    );
+
+                    voiceModeCard?.classList.remove(
+                        "active"
+                    );
+
+                    textSignCard?.classList.remove(
+                        "active"
+                    );
+
+
+                    if (mode === "sign-text") {
+
+                        signTextCard?.classList.add(
+                            "active"
+                        );
+
+
+                        if (textSignArea) {
+
+                            textSignArea.style.display =
+                                "none";
+
+                        }
+
+                    }
+
+
+                    else if (mode === "sign-voice") {
+
+                        voiceModeCard?.classList.add(
+                            "active"
+                        );
+
+
+                        if (textSignArea) {
+
+                            textSignArea.style.display =
+                                "none";
+
+                        }
+
+                    }
+
+
+                    else if (mode === "text-sign") {
+
+                        textSignCard?.classList.add(
+                            "active"
+                        );
+
+
+                        if (textSignArea) {
+
+                            textSignArea.style.display =
+                                "block";
+
+                        }
+
+                    }
+
+                }
+
+
+
+                /* =================================================
+                   SIGN → TEXT
+                ================================================== */
+
+                signTextCard?.addEventListener(
+                    "click",
+                    function () {
+
+                        setMode("sign-text");
+
+                    }
+                );
+
+
+
+                /* =================================================
+                   SIGN → VOICE
+                ================================================== */
+
+                voiceModeCard?.addEventListener(
+                    "click",
+                    function () {
+
+                        setMode("sign-voice");
+
+                    }
+                );
+
+
+
+                /* =================================================
+                   TEXT → SIGN
+                ================================================== */
+
+                textSignCard?.addEventListener(
+                    "click",
+                    function () {
+
+                        setMode("text-sign");
+
+                    }
+                );
+
+
+                modeSelect?.addEventListener(
+                    "change",
+                    function () {
+
+                        setMode(
+                            this.value
+                        );
+
+                    }
+                );
+
+
+
+                /* =================================================
+                   CLEAR RESULT
+                ================================================== */
+
+                function clearResult() {
+
+                    if (prediction) {
+
+                        prediction.textContent =
+                            "—";
+
+                    }
+
+
+                    if (confidence) {
+
+                        confidence.textContent =
+                            "0%";
+
+                    }
+
+
+                    if (confidenceProgress) {
+
+                        confidenceProgress.style.width =
+                            "0%";
+
+                    }
+
+
+                    if (textOutput) {
+
+                        textOutput.textContent =
+                            "Your translated text will appear here.";
+
+                    }
+
+
+                    if (predictionHint) {
+
+                        predictionHint.textContent =
+                            "Show a sign to the camera to begin.";
+
+                    }
+
+
+                    if (aiStatus) {
+
+                        aiStatus.textContent =
+                            "● AI Ready";
+
+                    }
+
+
+                    if (
+                        "speechSynthesis" in window
+                    ) {
+
+                        window.speechSynthesis.cancel();
+
+                    }
+
+                }
+
+
+                clearBtn?.addEventListener(
+                    "click",
+                    clearResult
+                );
+
+
+                clearBtn2?.addEventListener(
+                    "click",
+                    clearResult
+                );
+
+
+
+                /* =================================================
+                   TEXT → SIGN
+                ================================================== */
+
+                function findTextSign() {
+
+                    if (
+                        !textSignInput ||
+                        !textSignResult
+                    ) {
+                        return;
+                    }
+
+
+                    const value =
+                        textSignInput.value
+                            .trim()
+                            .toUpperCase();
+
+
+                    if (!value) {
+
+                        textSignResult.innerHTML =
+                            "Please enter a letter or word.";
+
+                        return;
+
+                    }
+
+
+
+                    /* SINGLE LETTER */
+
+                    if (
+                        value.length === 1 &&
+                        /^[A-Z]$/.test(value)
+                    ) {
+
+                        const fileName =
+                            value === "K"
+                                ? "k"
+                                : value;
+
+
+                        const imagePath =
+                            `/ml/dataset/ISL/alphabets/${fileName}.png`;
+
+
+                        textSignResult.innerHTML = `
+
+                            <div class="sign-result-content">
+
+                                <div class="sign-result-label">
+                                    ISL SIGN
+                                </div>
+
+                                <h3>
+                                    ${value}
+                                </h3>
+
+                                <img
+                                    src="${imagePath}"
+                                    alt="ISL sign ${value}"
+                                    class="text-sign-image"
+                                    onerror="
+                                        this.style.display='none';
+                                        this.nextElementSibling.style.display='block';
+                                    "
+                                >
+
+                                <p
+                                    class="sign-image-error"
+                                    style="display:none;"
+                                >
+                                    Sign image is not available.
+                                </p>
+
+                            </div>
+
+                        `;
+
+                        return;
+
+                    }
+
+
+
+                    /* WORD */
+
+                    textSignResult.innerHTML = `
+
+                        <div class="word-result">
+
+                            <div class="sign-result-label">
+                                WORD
+                            </div>
+
+                            <h3>
+                                ${value}
+                            </h3>
+
+                            <p>
+                                Word-level sign visualization
+                                will be connected when the
+                                corresponding sign dataset
+                                is added.
+                            </p>
+
+                            <a
+                                href="learning.html"
+                                class="open-learning-btn"
+                            >
+                                📚 Open Learning →
+                            </a>
+
+                        </div>
+
+                    `;
+
+                }
+
+
+                textSignBtn?.addEventListener(
+                    "click",
+                    findTextSign
+                );
+
+
+                textSignInput?.addEventListener(
+                    "keydown",
+                    function (event) {
+
+                        if (
+                            event.key === "Enter"
+                        ) {
+
+                            findTextSign();
+
+                        }
+
+                    }
+                );
+
+
+
+                /* =================================================
+                   INITIAL MODE
+                ================================================== */
+
+                setMode(
+                    "sign-text"
+                );
+
+            }
+        );
+
+    </script>
+
+
+    <script src="js/ui-effects.js"></script>
+
 </body>
+
 </html>

@@ -10,7 +10,7 @@
         content="width=device-width, initial-scale=1.0"
     >
 
-    <title>SignAI | Learn Sign Language</title>
+    <title>SignAI | Learning</title>
 
     <link
         rel="stylesheet"
@@ -22,7 +22,10 @@
 
 <body>
 
-    <!-- ================= NAVBAR ================= -->
+
+    <!-- =====================================================
+         NAVBAR
+    ====================================================== -->
 
     <header class="navbar">
 
@@ -32,9 +35,10 @@
                 🖐
             </div>
 
-            <div>
+            <div class="logo-text">
 
                 <div>
+
                     <span class="logo-main">
                         Sign
                     </span>
@@ -42,6 +46,7 @@
                     <span class="logo-ai">
                         AI
                     </span>
+
                 </div>
 
                 <small>
@@ -78,7 +83,7 @@
                 AI Teacher
             </a>
 
-            <a href="#">
+            <a href="about.html">
                 About
             </a>
 
@@ -87,11 +92,18 @@
 
         <div class="nav-actions">
 
-            <button class="language-btn">
-                IN ISL ▾
+            <button
+                class="language-btn"
+                type="button"
+            >
+                🇮🇳 ISL <span>⌄</span>
             </button>
 
-            <button class="login-btn">
+
+            <button
+                class="login-btn"
+                type="button"
+            >
                 Login
             </button>
 
@@ -100,41 +112,33 @@
     </header>
 
 
-    <!-- ================= LEARNING PAGE ================= -->
+
+    <!-- =====================================================
+         LEARNING PAGE
+    ====================================================== -->
 
     <main class="learning-page">
 
 
-        <!-- HEADING -->
-
-        <section class="learning-heading">
-
-            <span class="section-tag">
-                AI SIGN LANGUAGE LEARNING
-            </span>
-
-            <h1>
-                Learn Sign Language
-                <span>Step by Step</span>
-            </h1>
-
-            <p>
-                Learn alphabets, numbers and common signs
-                through hand-only gesture videos and
-                camera-based practice.
-            </p>
-
-        </section>
+        <!-- =================================================
+             PAGE INTRO
+        ================================================== -->
 
 
-        <!-- ================= LANGUAGE ================= -->
+
+
+        <!-- =================================================
+             LANGUAGE SELECTOR
+        ================================================== -->
 
         <section class="learning-language">
+
 
             <button
                 class="language-option active"
                 data-language="ISL"
                 id="islBtn"
+                type="button"
             >
 
                 <strong>
@@ -152,6 +156,7 @@
                 class="language-option"
                 data-language="ASL"
                 id="aslBtn"
+                type="button"
             >
 
                 <strong>
@@ -164,52 +169,73 @@
 
             </button>
 
+
         </section>
 
 
-        <!-- ================= CATEGORY ================= -->
+
+        <!-- =================================================
+             CATEGORY
+        ================================================== -->
 
         <section class="learning-categories">
+
 
             <button
                 class="category-btn active"
                 data-category="alphabet"
+                type="button"
             >
                 🔤 Alphabet
             </button>
 
+
             <button
                 class="category-btn"
                 data-category="numbers"
+                type="button"
             >
                 🔢 Numbers
             </button>
 
+
             <button
                 class="category-btn"
                 data-category="words"
+                type="button"
             >
                 👋 Common Words
             </button>
 
+
             <button
                 class="category-btn"
                 data-category="sentences"
+                type="button"
             >
                 💬 Sentences
             </button>
 
+
         </section>
 
 
-        <!-- ================= MAIN LESSON ================= -->
+
+        <!-- =================================================
+             LEARNING WORKSPACE
+        ================================================== -->
 
         <section class="learning-workspace">
 
 
-            <!-- VIDEO CARD -->
+            <!-- =================================================
+                 MAIN LESSON CARD
+            ================================================== -->
 
             <div class="learning-video-card">
+
+
+                <!-- HEADER -->
 
                 <div class="learning-card-header">
 
@@ -225,6 +251,7 @@
 
                     </div>
 
+
                     <span
                         class="level-badge"
                         id="levelBadge"
@@ -235,87 +262,168 @@
                 </div>
 
 
-               <!-- ================= GESTURE IMAGE ================= -->
 
-<div class="gesture-video-container">
+                <!-- =================================================
+                     GESTURE DISPLAY
+                ================================================== -->
 
-    <img
-        id="gestureImage"
-        class="gesture-learning-image"
-        src=""
-        alt="Sign language gesture"
-    >
+                <div class="gesture-video-container">
 
-</div>
+                    <div class="learning-display-glow"></div>
 
 
-                <!-- LESSON INFORMATION -->
+                    <div class="gesture-display-frame">
+
+                        <div class="gesture-display-corner top-left"></div>
+                        <div class="gesture-display-corner top-right"></div>
+                        <div class="gesture-display-corner bottom-left"></div>
+                        <div class="gesture-display-corner bottom-right"></div>
+
+
+                        <img
+                            id="gestureImage"
+                            class="gesture-learning-image"
+                            src=""
+                            alt="Sign language gesture"
+                        >
+
+
+                        <!-- FALLBACK -->
+
+                        <div
+                            id="gesturePlaceholder"
+                            class="gesture-placeholder"
+                        >
+
+                            <div class="gesture-placeholder-icon">
+                                🖐
+                            </div>
+
+                            <span>
+                                SIGN GESTURE
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- =================================================
+                     LESSON INFORMATION
+                ================================================== -->
 
                 <div class="gesture-information">
 
-                    <h3 id="gestureName">
-                        A
-                    </h3>
+
+                    <div class="lesson-info-top">
+
+                        <div>
+
+                            <span class="mini-label">
+                                CURRENT SIGN
+                            </span>
+
+                            <h3 id="gestureName">
+                                A
+                            </h3>
+
+                        </div>
+
+
+                        <div class="lesson-position">
+                            01 / 26
+                        </div>
+
+                    </div>
+
 
                     <p id="gestureDescription">
+
                         Learn the correct hand position
                         and movement for this sign.
+
                     </p>
 
 
+
+                    <!-- ACTIONS -->
+
                     <div class="lesson-actions">
 
-    <button
-        id="prevBtn"
-        class="lesson-secondary-btn"
-        type="button"
-    >
-        ← Previous
-    </button>
 
-    <button
-        id="learnedBtn"
-        class="lesson-secondary-btn"
-        type="button"
-    >
-        ✓ Mark as Learned
-    </button>
+                        <button
+                            id="prevBtn"
+                            class="lesson-secondary-btn"
+                            type="button"
+                        >
+                            ← Previous
+                        </button>
 
-    <button
-        id="nextBtn"
-        class="lesson-primary-btn"
-        type="button"
-    >
-        Next →
-    </button>
 
-    <a
-        href="practice.html"
-        class="lesson-primary-btn"
-    >
-        📷 Practice This Sign
-    </a>
+                        <button
+                            id="learnedBtn"
+                            class="lesson-secondary-btn"
+                            type="button"
+                        >
+                            ✓ Mark as Learned
+                        </button>
 
-</div>
+
+                        <button
+                            id="nextBtn"
+                            class="lesson-primary-btn"
+                            type="button"
+                        >
+                            Next →
+                        </button>
+
+
+                        <a
+                            href="practice.html"
+                            class="lesson-primary-btn"
+                        >
+                            📷 Practice
+                        </a>
+
+
+                    </div>
+
 
                 </div>
 
             </div>
 
 
-            <!-- PROGRESS / INFO -->
+
+            <!-- =================================================
+                 RIGHT SIDEBAR
+            ================================================== -->
 
             <aside class="learning-sidebar">
 
+
+                <!-- =================================================
+                     PROGRESS CARD
+                ================================================== -->
+
                 <div class="progress-card">
 
-                    <span>
-                        YOUR PROGRESS
-                    </span>
 
-                    <strong id="progressPercent">
-                        0%
-                    </strong>
+                    <div class="sidebar-card-header">
+
+                        <span>
+                            YOUR PROGRESS
+                        </span>
+
+                        <strong id="progressPercent">
+                            0%
+                        </strong>
+
+                    </div>
+
 
                     <div class="progress-track">
 
@@ -326,27 +434,43 @@
 
                     </div>
 
+
                     <small id="progressText">
                         Start your first lesson
                     </small>
 
+
                 </div>
 
 
+
+                <!-- =================================================
+                     AI ASSISTANT CARD
+                ================================================== -->
+
                 <div class="ai-learning-card">
+
 
                     <div class="ai-learning-icon">
                         🧠
                     </div>
 
+
+                    <span class="mini-label">
+                        AI ASSISTANT
+                    </span>
+
+
                     <h3>
-                        AI Learning Assistant
+                        Need some help?
                     </h3>
 
+
                     <p>
-                        Need help understanding a sign?
-                        Ask the AI Teacher for guidance.
+                        Ask the AI Teacher for guidance
+                        while learning this sign.
                     </p>
+
 
                     <a
                         href="ai-teacher.html"
@@ -355,23 +479,33 @@
                         Ask AI Teacher →
                     </a>
 
+
                 </div>
 
 
+
+                <!-- =================================================
+                     CAMERA PRACTICE CARD
+                ================================================== -->
+
                 <div class="practice-learning-card">
 
-                    <span>
+
+                    <span class="mini-label">
                         CAMERA PRACTICE
                     </span>
 
+
                     <h3>
-                        Try the gesture yourself
+                        Try the gesture
                     </h3>
 
+
                     <p>
-                        Show the sign to the camera and
-                        get AI-powered feedback.
+                        Show the sign to the camera
+                        and get feedback on your practice.
                     </p>
+
 
                     <a
                         href="practice.html"
@@ -380,24 +514,33 @@
                         Start Practice →
                     </a>
 
+
                 </div>
 
+
             </aside>
+
 
         </section>
 
 
-        <!-- ================= GESTURE GRID ================= -->
+
+        <!-- =================================================
+             COURSE
+        ================================================== -->
 
         <section class="gesture-course">
 
+
             <div class="course-header">
+
 
                 <div>
 
-                    <span>
+                    <span class="mini-label">
                         ALPHABET COURSE
                     </span>
+
 
                     <h2 id="courseTitle">
                         A to Z
@@ -405,21 +548,29 @@
 
                 </div>
 
+
                 <small id="courseCount">
                     26 Lessons
                 </small>
 
+
             </div>
 
+
+
+            <!-- =================================================
+                 JS GENERATED GESTURE GRID
+            ================================================== -->
 
             <div
                 id="gestureGrid"
                 class="gesture-grid"
             >
 
-                <!-- learning.js will create buttons -->
+                <!-- learning.js will create the lessons -->
 
             </div>
+
 
         </section>
 
@@ -427,7 +578,15 @@
     </main>
 
 
+
+    <!-- =====================================================
+         JS
+    ====================================================== -->
+
     <script src="js/learning.js"></script>
+
+    <script src="js/ui-effects.js"></script>
+
 
 </body>
 
